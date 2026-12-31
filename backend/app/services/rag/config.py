@@ -94,8 +94,8 @@ EMBEDDING_DIMENSIONS: dict[str, int] = {
 class EmbeddingsConfig(BaseModel):
     """Embeddings configuration. Dimension is auto-derived from model name."""
 
-    model: str = "gemini-embedding-exp-03-07"
-    dim: int = 3072
+    model: str = "all-MiniLM-L6-v2"
+    dim: int = 384
 
     @model_validator(mode="after")
     def set_dim_from_model(self) -> "EmbeddingsConfig":
