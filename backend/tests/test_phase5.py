@@ -306,7 +306,7 @@ def test_gemini_failure_fallback_shows_error_and_extracted_evidence():
         source_url="https://sec.gov/aapl", concept="Revenues", method="SEC XBRL",
     )
     msg = _build_extracted_fallback([fig], [], ["note 1"], "TimeoutError: deadline exceeded")
-    assert "LLM unavailable" in msg
+    assert "Showing verified figures" in msg
     assert "TimeoutError" in msg
     assert "$81.797B" in msg
-    assert "https://sec.gov/aapl" in msg
+    assert "[10-Q FY2023 Q3](https://sec.gov/aapl)" in msg
