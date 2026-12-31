@@ -200,6 +200,116 @@ def is_financial_research_question(message: str) -> bool:
     )
 
 
+_UPLOAD_REF_TERMS = (
+    "uploaded", "upload", "attached", "attachment", "this pdf", "that pdf", "the pdf",
+    "this document", "that document", "the document", "this file", "that file", "the file",
+    "this transcript", "that transcript", "the transcript", "summarize this", "summarise this",
+    "summarize the", "summarise the", "from the pdf", "in the pdf", "in this pdf",
+    "in that pdf", "from the doc", "in the doc", "from my file", "in my file",
+)
+
+_KNOWN_SEC_MENTIONS_RE = re.compile(
+    r"\b(?:aapl|msft|googl|goog|amzn|meta|apple|microsoft|alphabet|google|amazon|facebook|10-[kq]|8-k|sec|edgar|xbrl)\b",
+    re.IGNORECASE,
+)
+
+
+def is_uploaded_file_question(
+    message: str,
+    *,
+    has_attached_files: bool = False,
+    conversation_has_files: bool = False,
+) -> bool:
+    """Return True when a question refers to a user's private uploaded file.
+
+    Uploaded files are strictly private to their owner and must NEVER route through
+    the SEC filing pipeline (even if they mention revenue, net income, or margins).
+    """
+    if has_attached_files:
+        return True
+    q = message.strip().lower()
+    if any(term in q for term in _UPLOAD_REF_TERMS):
+        return True
+    return bool(conversation_has_files and not _KNOWN_SEC_MENTIONS_RE.search(q))
+
+
+_FOLLOWUP_TRIGGER_RE = re.compile(
+    r"^(?:what|how)\s+about\b|^(?:and|also|now)\b|^(?:q[1-4]|fy\s*'?\d{2,4}|20\d{2})\b|"
+    r"\b(?:same\s+period|previous\s+quarter|next\s+quarter|prior\s+year|that\s+quarter|that\s+company)\b",
+    re.IGNORECASE,
+)
+
+
+def resolve_followup_question(
+    message: str,
+    history: list[dict[str, str]],
+) -> tuple[str, str | None]:
+    """Expand short elliptical follow-ups (e.g. 'What about Q2?') using prior user turns.
+
+    Returns ``(effective_question, context_note_or_None)``.
+    """
+    q = message.strip()
+    if not q or not history:
+        return q, None
+
+    # Only expand when the current message looks like a follow-up OR omits a company mention.
+    has_company = bool(_KNOWN_SEC_MENTIONS_RE.search(q))
+    has_metric = bool(
+        re.search(
+            r"\b(?:revenue|sales|net income|operating income|gross profit|margin|eps|earnings|profit|risk)\b",
+            q,
+            re.IGNORECASE,
+        )
+    )
+    has_year = bool(re.search(r"\b20\d{2}\b", q))
+
+    if has_company and has_metric:
+        return q, None
+    if not _FOLLOWUP_TRIGGER_RE.search(q) and len(q.split()) > 6:
+        return q, None
+
+    # Walk backwards through recent user turns to recover entity, metric, and year.
+    prev_user_turns = [m["content"] for m in reversed(history) if m.get("role") == "user" and m.get("content")]
+    prev_company = None
+    prev_metric = None
+    prev_year = None
+    for prev in prev_user_turns[:4]:
+        if prev_company is None:
+            mc = _KNOWN_SEC_MENTIONS_RE.search(prev)
+            if mc and mc.group(0).lower() not in ("10-k", "10-q", "8-k", "sec", "edgar", "xbrl"):
+                prev_company = mc.group(0)
+        if prev_metric is None:
+            mm = re.search(
+                r"\b(revenue|net sales|net income|operating income|gross profit|gross margin|operating margin|net margin|diluted eps|eps|earnings per share|risk factors?)\b",
+                prev,
+                re.IGNORECASE,
+            )
+            if mm:
+                prev_metric = mm.group(1)
+        if prev_year is None:
+            my = re.search(r"\b(20\d{2})\b", prev)
+            if my:
+                prev_year = my.group(1)
+
+    if not prev_company and not prev_metric:
+        return q, None
+
+    extras: list[str] = []
+    if not has_company and prev_company:
+        extras.append(prev_company)
+    if not has_metric and prev_metric:
+        extras.append(prev_metric)
+    if not has_year and prev_year and re.search(r"\bq[1-4]\b", q, re.IGNORECASE):
+        extras.append(prev_year)
+
+    if not extras:
+        return q, None
+
+    expanded = f"{q} (Context from previous question: {' '.join(extras)})"
+    note = f"Follow-up context carried forward: {' '.join(extras)}"
+    return expanded, note
+
+
 def _month_name_to_num(name: str) -> int | None:
     months = {
         "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
