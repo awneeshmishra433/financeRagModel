@@ -481,7 +481,23 @@ class HTMLFilingParser:
         return parsed_tables
 
     def _strip_non_content(self, soup: BeautifulSoup) -> None:
-        for element in soup(["script", "style", "table"]):
+        # Preserve small non-TOC layout tables used by issuers like AMZN for "Item 1A. Risk Factors" headers.
+        for tbl in list(soup.find_all("table")):
+            rows = tbl.find_all("tr")
+            if len(rows) <= 2 and not tbl.find("a", href=re.compile(r"^#")):
+                txt = self.clean_text(tbl.get_text(" ", strip=True))
+                if (
+                    txt
+                    and len(txt) < 160
+                    and _ITEM_HEADER_RE.match(txt)
+                    and not re.search(r"\b\d{1,3}$", txt)
+                ):
+                    p_tag = soup.new_tag("p")
+                    p_tag.string = txt
+                    tbl.replace_with(p_tag)
+                    continue
+            tbl.extract()
+        for element in soup(["script", "style"]):
             element.extract()
         for tag in list(soup.find_all(True)):
             name = (tag.name or "").lower()
