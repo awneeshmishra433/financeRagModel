@@ -142,7 +142,11 @@ export type WSEventType =
   | "context_usage"
   | "context_compacted"
   | "llm_started"
-  | "llm_completed";
+  | "llm_completed"
+  | "progress"
+  | "verification"
+  | "finance_citations"
+  | "finance_chart";
 
 export interface WSEvent {
   type: WSEventType;
