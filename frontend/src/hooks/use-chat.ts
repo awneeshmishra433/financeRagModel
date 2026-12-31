@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { nanoid } from "nanoid";
 import { useWebSocket } from "./use-websocket";
 import { useChatStore, useAuthStore } from "@/stores";
+import { useFinanceChatStore } from "@/stores/finance-chat-store";
+import type { FinanceChartData, FinanceCitation, FinanceVerification } from "@/lib/finance-api";
 import type {
   AskUserAnswer,
   AskUserQuestion,
@@ -180,6 +182,30 @@ export function useChat(options: UseChatOptions = {}) {
           break;
         }
 
+        case "progress": {
+          const { step, detail } = wsEvent.data as { step: string; detail: string };
+          useFinanceChatStore.getState().setProgress({ step, detail });
+          break;
+        }
+
+        case "verification": {
+          const ver = wsEvent.data as FinanceVerification;
+          useFinanceChatStore.getState().setLatestVerification(ver);
+          break;
+        }
+
+        case "finance_citations": {
+          const { citations } = wsEvent.data as { citations: FinanceCitation[] };
+          useFinanceChatStore.getState().setLatestCitations(citations ?? []);
+          break;
+        }
+
+        case "finance_chart": {
+          const { chart_data } = wsEvent.data as { chart_data: FinanceChartData | null };
+          useFinanceChatStore.getState().setLatestChartData(chart_data ?? null);
+          break;
+        }
+
         case "tool_call": {
           // Add tool call to current message
           if (currentMessageIdRef.current) {
@@ -304,6 +330,7 @@ export function useChat(options: UseChatOptions = {}) {
 
         case "complete": {
           setIsProcessing(false);
+          useFinanceChatStore.getState().setProgress(null);
           // Clear currentMessageId after complete (message_saved should have handled ID mapping)
           setCurrentMessageId(null);
           // The turn just debited credits server-side — nudge any mounted
@@ -402,6 +429,11 @@ export function useChat(options: UseChatOptions = {}) {
         message: content,
         conversation_id: conversationId || null,
       };
+      const { selectedTicker, resetTurn } = useFinanceChatStore.getState();
+      resetTurn();
+      if (selectedTicker && selectedTicker !== "ALL") {
+        payload.tickers = [selectedTicker];
+      }
       if (fileIds?.length) payload.file_ids = fileIds;
       if (modelRef.current) payload.model = modelRef.current;
       if (temperatureRef.current !== null) payload.temperature = temperatureRef.current;
