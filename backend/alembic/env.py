@@ -19,6 +19,10 @@ from app.db.models.chat_file import ChatFile  # noqa: F401
 from app.db.models.rag_document import RAGDocument  # noqa: F401
 from app.db.models.sync_log import SyncLog  # noqa: F401
 from app.db.models.sync_source import SyncSource  # noqa: F401
+from app.db.models.finance import Chunk, Company, Filing, XBRLFact  # noqa: F401
+from app.db.models.news import NewsItem  # noqa: F401
+from app.db.models.query_log import QueryLog  # noqa: F401
+from app.db.models.evaluation import EvalQuestion, EvalResult, EvalRun  # noqa: F401
 
 config = context.config
 
