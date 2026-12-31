@@ -23,6 +23,13 @@ from pydantic_ai.settings import ModelSettings
 
 from app.agents.prompts import get_system_prompt_with_rag
 from app.agents.tools.ask_user_tool import MAX_QUESTIONS, QuestionItem, format_answers
+from app.agents.tools.finance_tools import (
+    tool_answer_finance_question,
+    tool_get_filing_coverage,
+    tool_get_financial_figures,
+    tool_resolve_company,
+    tool_search_filings,
+)
 from app.agents.tools.rag_tool import search_knowledge_base
 from app.agents.utils import get_current_datetime
 from app.core.config import settings
@@ -130,6 +137,65 @@ class AssistantAgent:
                 return await search_knowledge_base(query=query, top_k=top_k)
             except Exception as e:
                 raise ModelRetry("Knowledge base temporarily unavailable, please try again.") from e
+
+        @agent.tool
+        async def resolve_company(ctx: RunContext[Deps], query: str) -> dict[str, Any]:
+            """Resolve any SEC company name or ticker dynamically via DB and SEC EDGAR."""
+            return await tool_resolve_company(query=query)
+
+        @agent.tool
+        async def get_financial_figures(
+            ctx: RunContext[Deps],
+            ticker: str,
+            metric: str,
+            fiscal_year: int,
+            fiscal_quarter: int | None = None,
+        ) -> dict[str, Any]:
+            """Get a headline metric (revenue, gross_profit, operating_income, net_income, diluted_eps) from SEC XBRL.
+
+            Derived Q4 flow values are explicitly labeled derived. Never derives EPS for Q4.
+            """
+            return await tool_get_financial_figures(
+                ticker=ticker,
+                metric=metric,
+                fiscal_year=fiscal_year,
+                fiscal_quarter=fiscal_quarter,
+            )
+
+        @agent.tool
+        async def search_filings(
+            ctx: RunContext[Deps],
+            ticker: str,
+            query: str,
+            fiscal_year: int | None = None,
+            fiscal_quarter: int | None = None,
+            top_k: int = 4,
+        ) -> dict[str, Any]:
+            """Run separate prose and table hybrid search (pgvector + Postgres FTS + RRF + reranker)."""
+            return await tool_search_filings(
+                ticker=ticker,
+                query=query,
+                fiscal_year=fiscal_year,
+                fiscal_quarter=fiscal_quarter,
+                top_k=top_k,
+            )
+
+        @agent.tool
+        async def answer_finance_question(
+            ctx: RunContext[Deps],
+            question: str,
+            tickers: list[str] | None = None,
+        ) -> dict[str, Any]:
+            """Run full grounded SEC financial QA with XBRL facts, hybrid retrieval, and citations."""
+            return await tool_answer_finance_question(question=question, tickers=tickers)
+
+        @agent.tool
+        async def get_filing_coverage(
+            ctx: RunContext[Deps],
+            ticker: str | None = None,
+        ) -> list[dict[str, Any]]:
+            """List indexed SEC filings, periods, table/chunk counts, and headline XBRL figures."""
+            return await tool_get_filing_coverage(ticker=ticker)
 
         @agent.tool
         async def ask_user(ctx: RunContext[Deps], questions: list[QuestionItem]) -> str:
