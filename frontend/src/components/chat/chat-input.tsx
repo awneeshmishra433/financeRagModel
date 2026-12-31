@@ -2,11 +2,19 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { Button, Badge, Spinner } from "@/components/ui";
-import { Send, Mic, MicOff, Paperclip, X, FileText, Upload } from "lucide-react";
+import { Send, Mic, MicOff, Paperclip, X, FileText, Upload, AlertCircle, Lock } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { uploadFile, getFileUrl, type FileUploadResponse } from "@/lib/file-api";
-import { getErrorMessage, MAX_UPLOAD_SIZE_MB } from "@/lib/utils";
+import {
+  SHARED_MAX_UPLOAD_MB,
+  SHARED_UPLOAD_ACCEPT,
+  SHARED_UPLOAD_PRIVACY_NOTE,
+  uploadFile,
+  getFileUrl,
+  validateUploadFile,
+  type FileUploadResponse,
+} from "@/lib/file-api";
+import { formatBytes, getErrorMessage } from "@/lib/utils";
 import {
   BUILTIN_COMMANDS,
   searchCommands,
@@ -38,6 +46,7 @@ export function ChatInput({
   const [message, setMessage] = useState("");
   const [attachedFiles, setAttachedFiles] = useState<FileUploadResponse[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   // Slash-command palette state. Open while message starts with "/" and the
   // caller wired a context — without one, commands have nothing to do.
@@ -100,9 +109,10 @@ export function ChatInput({
 
     const fileIds = attachedFiles.length > 0 ? attachedFiles.map((f) => f.id) : undefined;
     const files = attachedFiles.length > 0 ? attachedFiles : undefined;
-    onSend(trimmed || "Analyze the attached file(s)", fileIds, files);
+    onSend(trimmed || "Please summarize my uploaded document(s).", fileIds, files);
     setMessage("");
     setAttachedFiles([]);
+    setUploadError(null);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -188,12 +198,15 @@ export function ChatInput({
     finalTranscript = message;
   }, [isListening, message]);
 
-  // File upload to backend — shared by the file picker and drag-and-drop.
+  // Shared upload handler — identical validation, privacy rules, limits, and errors as Upload PDF modal.
   const uploadFiles = useCallback(async (files: File[]) => {
     if (files.length === 0) return;
+    setUploadError(null);
     for (const file of files) {
-      if (file.size > MAX_UPLOAD_SIZE_MB * 1024 * 1024) {
-        toast.error(`${file.name}: File too large. Maximum ${MAX_UPLOAD_SIZE_MB}MB.`);
+      const check = validateUploadFile(file);
+      if (!check.ok) {
+        setUploadError(check.error);
+        toast.error(check.error);
         continue;
       }
 
@@ -201,8 +214,11 @@ export function ChatInput({
       try {
         const result = await uploadFile(file);
         setAttachedFiles((prev) => [...prev, result]);
+        setUploadError(null);
       } catch (err) {
-        toast.error(`${file.name}: ${getErrorMessage(err, "Upload failed")}`);
+        const msg = getErrorMessage(err, "Upload failed");
+        setUploadError(msg);
+        toast.error(msg);
       } finally {
         setIsUploading(false);
       }
@@ -278,7 +294,26 @@ export function ChatInput({
           onPick={runSlashCommand}
         />
       )}
-      {attachedFiles.length > 0 && (
+      {uploadError && (
+        <div
+          role="alert"
+          className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs text-red-700 dark:text-red-300"
+        >
+          <span className="flex min-w-0 items-center gap-1.5">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate sm:whitespace-normal">{uploadError}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setUploadError(null)}
+            aria-label="Dismiss upload error"
+            className="hover:bg-red-500/20 shrink-0 rounded p-0.5"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
+      {(attachedFiles.length > 0 || isUploading) && (
         <div className="flex flex-wrap items-center gap-2 pb-2">
           {attachedFiles.map((file) => (
             <div key={file.id} className="relative">
@@ -294,18 +329,26 @@ export function ChatInput({
                   <button
                     type="button"
                     onClick={() => removeFile(file.id)}
-                    className="bg-destructive text-destructive-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100"
+                    aria-label={`Remove ${file.filename}`}
+                    className="bg-destructive text-destructive-foreground absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full opacity-90 transition-opacity hover:opacity-100"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </div>
               ) : (
-                <Badge variant="secondary" className="gap-1.5 pr-1">
-                  <FileText className="h-3 w-3" />
-                  <span className="max-w-[150px] truncate text-xs">{file.filename}</span>
+                <Badge
+                  variant="secondary"
+                  className="gap-1.5 pr-1 py-1"
+                  title={SHARED_UPLOAD_PRIVACY_NOTE}
+                >
+                  <Lock className="text-muted-foreground h-3 w-3 shrink-0" />
+                  <FileText className="h-3 w-3 shrink-0" />
+                  <span className="max-w-[200px] truncate text-xs font-medium">{file.filename}</span>
+                  <span className="text-muted-foreground text-[10px]">{formatBytes(file.size)}</span>
                   <button
                     type="button"
                     onClick={() => removeFile(file.id)}
+                    aria-label={`Remove ${file.filename}`}
                     className="hover:bg-muted ml-0.5 rounded p-0.5"
                   >
                     <X className="h-3 w-3" />
@@ -315,9 +358,10 @@ export function ChatInput({
             </div>
           ))}
           {isUploading && (
-            <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-dashed">
-              <Spinner className="text-muted-foreground h-5 w-5" />
-            </div>
+            <Badge variant="outline" className="gap-1.5 py-1 text-xs">
+              <Spinner className="text-muted-foreground h-3 w-3" />
+              <span>Uploading private file...</span>
+            </Badge>
           )}
         </div>
       )}
@@ -359,7 +403,7 @@ export function ChatInput({
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled || isUploading}
             className="h-9 w-9"
-            title="Attach file"
+            title={`Attach private file (max ${SHARED_MAX_UPLOAD_MB} MB)`}
             aria-label="Attach file"
           >
             {isUploading ? (
@@ -372,7 +416,7 @@ export function ChatInput({
             ref={fileInputRef}
             type="file"
             onChange={handleFileSelect}
-            accept="image/jpeg,image/png,image/gif,image/webp,.txt,.md,.csv,.json,.py,.js,.ts,.tsx,.html,.css,.yaml,.yml,.toml,.xml,.sql,.sh,.pdf,.docx"
+            accept={SHARED_UPLOAD_ACCEPT}
             multiple
             className="hidden"
           />
