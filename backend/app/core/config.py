@@ -134,6 +134,9 @@ class Settings(BaseSettings):
     RATE_LIMIT_PERIOD: int = 60  # seconds
     GOOGLE_API_KEY: str = ""
     AI_MODEL: str = "gemini-3.5-flash"
+    AI_FALLBACK_MODEL: str = "gemini-2.5-flash"
+    GEMINI_TIMEOUT_MS: int = 45000
+    FAITHFULNESS_THRESHOLD: float = 0.65
     AI_TEMPERATURE: float = 0.7
     AI_THINKING_ENABLED: bool = False
     AI_THINKING_EFFORT: str = "medium"  # "low", "medium", "high"
