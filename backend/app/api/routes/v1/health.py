@@ -31,9 +31,11 @@ async def health_check() -> dict[str, Any]:
     Returns:
         {"status": "healthy"}
     """
+    from app.services.file_storage import MAX_UPLOAD_SIZE
+
     return {
         "status": "healthy",
-        "max_upload_size_mb": settings.MAX_UPLOAD_SIZE_MB,
+        "max_upload_size_mb": MAX_UPLOAD_SIZE // (1024 * 1024),
     }
 
 
