@@ -316,6 +316,23 @@ class FinancialsService:
                     quarters.append(FiscalPeriodRef(f.fiscal_year, 4))
         return quarters, annuals, filings
 
+    async def get_indexed_8k_quarters(self, company_id: Any) -> list[FiscalPeriodRef]:
+        """Return distinct ``(fiscal_year, fiscal_quarter)`` covered by indexed 8-K earnings releases."""
+        rows = (
+            await self.db.execute(
+                select(Filing.fiscal_year, Filing.fiscal_quarter)
+                .where(
+                    Filing.company_id == company_id,
+                    Filing.form == "8-K",
+                    Filing.status == "indexed",
+                    Filing.fiscal_quarter.in_([1, 2, 3, 4]),
+                )
+                .distinct()
+                .order_by(Filing.fiscal_year, Filing.fiscal_quarter)
+            )
+        ).all()
+        return [FiscalPeriodRef(int(fy), int(fq)) for fy, fq in rows if fy is not None and fq is not None]
+
     async def get_figure_for_period(
         self,
         company: Company,
@@ -359,6 +376,31 @@ class FinancialsService:
                 require_derived = False
 
         if filing is None:
+            # Check if an indexed 8-K earnings release covers this quarter (no XBRL, cite 8-K tables/prose).
+            if period.fiscal_quarter in (1, 2, 3, 4):
+                filing_8k = (
+                    await self.db.execute(
+                        select(Filing)
+                        .where(
+                            Filing.company_id == company.id,
+                            Filing.form == "8-K",
+                            Filing.status == "indexed",
+                            Filing.fiscal_year == period.fiscal_year,
+                            Filing.fiscal_quarter == period.fiscal_quarter,
+                        )
+                        .order_by(Filing.filing_date.desc())
+                        .limit(1)
+                    )
+                ).scalar_one_or_none()
+                if filing_8k is not None:
+                    return (
+                        None,
+                        f"{company.ticker} {period.label} has no 10-Q/10-K XBRL yet, but is covered by "
+                        f"indexed 8-K earnings release {filing_8k.accession_number} "
+                        f"(period end {filing_8k.period_end.isoformat() if filing_8k.period_end else 'unknown'}, "
+                        f"filed {filing_8k.filing_date.isoformat() if filing_8k.filing_date else 'unknown'}). "
+                        "Use the retrieved 8-K tables/prose and label them as unaudited 8-K.",
+                    )
             return None, f"{company.ticker} {period.label} filing is not indexed."
 
         # Per-share EPS is NEVER derived for Q4.
