@@ -8,6 +8,7 @@ import { APP_NAME, ROUTES } from "@/lib/constants";
 import {
   LayoutDashboard,
   MessageSquare,
+  Database,
   UserCircle,
   ShieldAlert,
 } from "lucide-react";
@@ -47,6 +48,20 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           </Link>
         );
       })}
+      <Link
+        href={ROUTES.COVERAGE}
+        onClick={onNavigate}
+        className={cn(
+          "flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors",
+          "min-h-[44px]",
+          pathname.includes("/coverage")
+            ? "bg-secondary text-secondary-foreground"
+            : "text-muted-foreground hover:bg-secondary/50 hover:text-secondary-foreground",
+        )}
+      >
+        <Database className="h-5 w-5" />
+        Coverage
+      </Link>
       {isAppAdmin(user) && (
         <Link
           href={ROUTES.ADMIN}
