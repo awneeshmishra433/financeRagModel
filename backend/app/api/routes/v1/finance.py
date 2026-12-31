@@ -69,6 +69,8 @@ async def query_financial_research(
         db,
         use_reranker=body.use_reranker,
         synthesize=body.synthesize,
+        run_verification=body.run_verification,
+        run_llm_judge=body.run_llm_judge,
     )
     return await svc.answer_question(
         body.question,
