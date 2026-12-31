@@ -12,6 +12,7 @@ from app.db.session import async_session_maker
 from app.services.finance.evaluation import (
     DEFAULT_EVAL_ANSWER_MODEL,
     DEFAULT_EVAL_JUDGE_MODEL,
+    MAX_EVAL_RPM,
     VALID_CONFIGS,
     EvalConfig,
     estimate_gemini_budget,
@@ -34,8 +35,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--config", choices=VALID_CONFIGS, default="hybrid_grounding")
     p.add_argument("--answer-model", default=DEFAULT_EVAL_ANSWER_MODEL)
     p.add_argument("--judge-model", default=DEFAULT_EVAL_JUDGE_MODEL)
-    p.add_argument("--rpm", type=int, default=5, help="Max live requests per minute.")
-    p.add_argument("--answer-rpd", type=int, default=20, help="Assumed free-tier daily cap for answer model.")
+    p.add_argument("--rpm", type=int, default=MAX_EVAL_RPM, help="Max live requests per minute (capped at 10).")
+    p.add_argument("--answer-rpd", type=int, default=500, help="Assumed free-tier daily cap for answer model.")
     p.add_argument("--judge-rpd", type=int, default=500, help="Assumed free-tier daily cap for judge model.")
     p.add_argument("--run-id", type=str, default=None, help="Existing EvalRun UUID to resume.")
     p.add_argument("--cache-file", type=Path, default=Path("data/finance/eval_cache.json"))
@@ -54,7 +55,7 @@ async def _main() -> None:
     if args.estimate:
         n_ans, n_unans = 50, 8
         if args.questions_file.exists():
-            data = json.loads(args.questions_file.read_text(encoding="utf-8"))
+            data = json.loads(args.questions_file.read_text(encoding="utf-8-sig"))
             qs = data.get("questions", []) if isinstance(data, dict) else data
             n_unans = sum(1 for q in qs if q.get("is_unanswerable"))
             n_ans = len(qs) - n_unans
