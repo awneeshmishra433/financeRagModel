@@ -57,6 +57,8 @@ class FinanceQueryRequest(BaseModel):
     table_top_k: int = Field(default=4, ge=1, le=12)
     use_reranker: bool = True
     synthesize: bool = True
+    run_verification: bool = True
+    run_llm_judge: bool = True
 
 
 class FinanceCitation(BaseModel):
@@ -90,6 +92,8 @@ class FinanceQueryResponse(BaseModel):
     figures: list[dict]
     citations: list[FinanceCitation]
     notes: list[str]
+    verification: dict | None = None
     llm_error: str | None = None
     model: str
     latency_ms: float
+    timings_ms: dict[str, float] = Field(default_factory=dict)
