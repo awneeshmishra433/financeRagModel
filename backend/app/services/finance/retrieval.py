@@ -158,6 +158,7 @@ class HybridFinanceRetriever:
         self.rrf_k = rrf_k
         self.use_reranker = use_reranker
         self.reranker_model = reranker_model
+        self.last_timings_ms: dict[str, float] = {}
 
     @staticmethod
     def _period_clause(periods: list[FiscalPeriodRef] | None) -> Any | None:
@@ -325,8 +326,14 @@ class HybridFinanceRetriever:
         candidate_pool: int = 25,
     ) -> dict[str, list[RetrievedChunk]]:
         """Run separate prose and table hybrid searches, fused via RRF and reranked."""
-        query_vec = self.embedder.provider.embed_queries([query])[0]
+        import asyncio as _asyncio
+        import time as _time
 
+        t0 = _time.perf_counter()
+        query_vec = (await _asyncio.to_thread(self.embedder.provider.embed_queries, [query]))[0]
+        emb_ms = round((_time.perf_counter() - t0) * 1000, 1)
+
+        t1 = _time.perf_counter()
         prose_candidates = await self._search_stream(
             company_id=company_id,
             chunk_type="prose",
@@ -345,8 +352,21 @@ class HybridFinanceRetriever:
             forms=forms,
             candidate_pool=candidate_pool,
         )
+        db_search_ms = round((_time.perf_counter() - t1) * 1000, 1)
 
-        # Rerank top fused candidates from each stream independently so both prose and tables surface.
-        prose = self._rerank(query, prose_candidates[: max(12, prose_top_k * 2)], prose_top_k)
-        tables = self._rerank(query, table_candidates[: max(12, table_top_k * 2)], table_top_k)
+        # Rerank top fused candidates from each stream independently (off the event loop).
+        t2 = _time.perf_counter()
+        prose = await _asyncio.to_thread(
+            self._rerank, query, prose_candidates[: max(12, prose_top_k * 2)], prose_top_k
+        )
+        tables = await _asyncio.to_thread(
+            self._rerank, query, table_candidates[: max(12, table_top_k * 2)], table_top_k
+        )
+        rerank_ms = round((_time.perf_counter() - t2) * 1000, 1)
+
+        self.last_timings_ms = {
+            "embedding_ms": emb_ms,
+            "pgvector_fts_rrf_ms": db_search_ms,
+            "rerank_ms": rerank_ms,
+        }
         return {"prose": prose, "table": tables}
