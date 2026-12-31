@@ -215,21 +215,56 @@ class AgentSession:
                 return
 
         try:
-            assistant = get_agent(
-                model_name=data.get("model"),
-                thinking_effort=data.get("thinking_effort"),
-            )
+            from app.core.config import settings as _settings
+            from app.services.finance.qa import _is_transient_gemini_error
+
+            primary_model = data.get("model") or _settings.AI_MODEL
+            models_to_try = [primary_model]
+            if _settings.AI_FALLBACK_MODEL and primary_model != _settings.AI_FALLBACK_MODEL:
+                models_to_try.append(_settings.AI_FALLBACK_MODEL)
+
             model_history = build_message_history(self.conversation_history)
             user_input = await self._build_multimodal_input(user_message, file_ids)
 
+            assistant = None
+            agent_run = None
             collected_tool_calls: list[dict[str, Any]] = []
             collected_thinking: list[str] = []
-            async with assistant.agent.iter(
-                user_input, deps=self.deps, message_history=model_history
-            ) as agent_run:
-                await self._stream_agent_run(
-                    agent_run, user_message, collected_tool_calls, collected_thinking
+            last_exc: Exception | None = None
+
+            for idx, model_name in enumerate(models_to_try):
+                assistant = get_agent(
+                    model_name=model_name,
+                    thinking_effort=data.get("thinking_effort"),
                 )
+                collected_tool_calls = []
+                collected_thinking = []
+                try:
+                    async with assistant.agent.iter(
+                        user_input, deps=self.deps, message_history=model_history
+                    ) as run:
+                        await self._stream_agent_run(
+                            run, user_message, collected_tool_calls, collected_thinking
+                        )
+                        agent_run = run
+                    last_exc = None
+                    break
+                except WebSocketDisconnect:
+                    raise
+                except Exception as exc:
+                    last_exc = exc
+                    if idx + 1 < len(models_to_try) and _is_transient_gemini_error(exc):
+                        logger.warning(
+                            "General/upload turn failed on %s (%s); retrying with fallback model %s",
+                            model_name,
+                            format_friendly_llm_error(exc, model_name),
+                            models_to_try[idx + 1],
+                        )
+                        continue
+                    raise
+
+            if last_exc is not None or agent_run is None:
+                raise last_exc or RuntimeError("Agent returned no result.")
 
             # Update in-memory history only after a complete agent run
             if agent_run.result is not None:
