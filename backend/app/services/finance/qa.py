@@ -227,6 +227,64 @@ def _build_extracted_fallback(
     return "\n".join(parts)
 
 
+def build_chart_data(figures: list[dict[str, Any]], intent: str) -> dict[str, Any] | None:
+    """Build Recharts-ready ``chart_data`` strictly from verified XBRL/calculated figures."""
+    usd_figs = [f for f in figures if f.get("unit") == "USD"]
+    if len(usd_figs) < 2:
+        return None
+
+    tickers = sorted({str(f["ticker"]) for f in usd_figs})
+    metrics = sorted({str(f["metric"]) for f in usd_figs})
+
+    # Convert USD to billions for crisp readable chart axes.
+    def _to_b(val_str: str) -> float:
+        return round(float(val_str) / 1e9, 3)
+
+    if len(tickers) >= 2:
+        # Cross-company comparison bar chart.
+        rows = []
+        for t in tickers:
+            row: dict[str, Any] = {"label": t}
+            for m in metrics:
+                match = next((f for f in usd_figs if f["ticker"] == t and f["metric"] == m), None)
+                if match:
+                    row[m] = _to_b(match["value"])
+            rows.append(row)
+        return {
+            "chart_type": "bar",
+            "title": f"{' vs '.join(tickers)} Financial Comparison ($B)",
+            "unit": "USD billions",
+            "x_key": "label",
+            "series": [{"key": m, "label": m.replace("_", " ").title()} for m in metrics],
+            "data": rows,
+        }
+
+    # Single-company trend chart across periods.
+    periods_ordered: list[str] = []
+    for f in usd_figs:
+        pl = str(f["period_label"])
+        if pl not in periods_ordered:
+            periods_ordered.append(pl)
+    if len(periods_ordered) < 2:
+        return None
+    rows = []
+    for pl in periods_ordered:
+        row = {"label": pl}
+        for m in metrics:
+            match = next((f for f in usd_figs if f["period_label"] == pl and f["metric"] == m), None)
+            if match:
+                row[m] = _to_b(match["value"])
+        rows.append(row)
+    return {
+        "chart_type": "line" if intent == "trend" else "bar",
+        "title": f"{tickers[0]} Financial Trend ($B)",
+        "unit": "USD billions",
+        "x_key": "label",
+        "series": [{"key": m, "label": m.replace("_", " ").title()} for m in metrics],
+        "data": rows,
+    }
+
+
 class FinanceQAService:
     """Orchestrates full Phase 5 + Phase 6 grounded financial question answering."""
 
@@ -255,7 +313,12 @@ class FinanceQAService:
         tickers: list[str] | None = None,
         prose_top_k: int = 4,
         table_top_k: int = 4,
+        progress_callback: Any | None = None,
     ) -> dict[str, Any]:
+        async def _emit(step: str, detail: str) -> None:
+            if progress_callback is not None:
+                await progress_callback(step, detail)
+
         t_start = time.perf_counter()
         timings: dict[str, float] = {
             "entity_resolution_ms": 0.0,
@@ -270,6 +333,7 @@ class FinanceQAService:
             "total_ms": 0.0,
         }
 
+        await _emit("resolving", "Resolving company and fiscal period...")
         t_ent = time.perf_counter()
         ent_res = await self.resolver.resolve_all(question, explicit_tickers=tickers)
         timings["entity_resolution_ms"] = round((time.perf_counter() - t_ent) * 1000, 1)
@@ -308,6 +372,7 @@ class FinanceQAService:
                 "citations": [],
                 "notes": [msg],
                 "verification": None,
+                "chart_data": None,
                 "llm_error": None,
                 "model": settings.AI_MODEL,
                 "latency_ms": timings["total_ms"],
@@ -362,6 +427,7 @@ class FinanceQAService:
 
             target_periods = t_res.available_matched if t_res.available_matched else None
 
+            await _emit("xbrl", f"Fetching verified SEC XBRL facts for {entity.ticker}...")
             t_xbrl = time.perf_counter()
             comp_figs: list[FinancialFigure] = []
             if metrics_wanted:
@@ -398,6 +464,7 @@ class FinanceQAService:
             forms_filter = ["10-K", "10-Q"] if intent == "risk" else None
             per_co_prose = max(2, prose_top_k // max(1, len(indexed_entities)))
             per_co_table = max(2, table_top_k // max(1, len(indexed_entities)))
+            await _emit("retrieving", f"Searching {entity.ticker} prose & tables (pgvector + FTS + RRF)...")
             retrieved = await self.retriever.retrieve_for_company(
                 company_id=comp.id,
                 query=question,
@@ -429,6 +496,7 @@ class FinanceQAService:
                 "citations": [],
                 "notes": notes,
                 "verification": None,
+                "chart_data": None,
                 "llm_error": None,
                 "model": settings.AI_MODEL,
                 "latency_ms": timings["total_ms"],
@@ -437,10 +505,12 @@ class FinanceQAService:
 
         evidence_text, citations = _format_evidence_block(all_figures, all_chunks)
         fig_dicts = [f.to_dict() for f in all_figures]
+        chart_data = build_chart_data(fig_dicts, intent)
 
         llm_error: str | None = None
         model_used = settings.AI_MODEL
         if self.synthesize:
+            await _emit("synthesizing", f"Synthesizing grounded answer ({settings.AI_MODEL})...")
             t_llm = time.perf_counter()
             answer, llm_error, model_used = await asyncio.to_thread(
                 _synthesize_with_gemini, question, evidence_text, notes
@@ -454,6 +524,7 @@ class FinanceQAService:
         # Phase 6: Run verification checks off the event loop (so WS keepalive stays alive!).
         verification: dict[str, Any] | None = None
         if self.run_verification and self.synthesize and not llm_error:
+            await _emit("verifying", "Verifying numbers, period/company bindings, and citations...")
             verification = await asyncio.to_thread(
                 verify_answer,
                 question=question,
@@ -481,6 +552,7 @@ class FinanceQAService:
             "citations": citations,
             "notes": notes,
             "verification": verification,
+            "chart_data": chart_data,
             "llm_error": llm_error,
             "model": model_used,
             "latency_ms": timings["total_ms"],
