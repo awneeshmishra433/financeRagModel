@@ -172,6 +172,34 @@ def rewrite_query_for_fts(question: str) -> str:
     return question
 
 
+_FINANCE_ROUTING_TERMS = (
+    "revenue", "net sales", "net income", "operating income", "gross profit",
+    "gross margin", "operating margin", "net margin", "earnings", "eps",
+    "earnings per share", "cash flow", "balance sheet", "income statement",
+    "10-k", "10-q", "8-k", "sec filing", "xbrl", "edgar", "fiscal",
+    "quarter", "q1", "q2", "q3", "q4", "fy20", "ttm", "trailing twelve",
+    "risk factor", "md&a", "dividend", "buyback", "guidance", "outlook",
+    "capex", "r&d", "ebitda", "assets", "liabilities", "debt", "equity",
+    "aapl", "msft", "googl", "goog", "amzn", "meta", "apple", "microsoft",
+    "alphabet", "google", "amazon", "facebook", "nvidia", "nvda", "tesla",
+    "tsla", "zephyr", "compare",
+)
+
+
+def is_financial_research_question(message: str) -> bool:
+    """Return True when a chat message asks a public-company/SEC financial question.
+
+    Used by ``AgentSession`` to deterministically route financial questions through
+    our grounded retrieval + XBRL + Phase 6 verification pipeline rather than model memory.
+    """
+    q = message.strip().lower()
+    if not q:
+        return False
+    return any(re.search(rf"\b{re.escape(term)}\b", q) for term in _FINANCE_ROUTING_TERMS) or bool(
+        re.search(r"\b(?:10-[kq]|8-k|fy\s*'?\d{2,4}|q[1-4]\s*20\d{2})\b", q)
+    )
+
+
 def _month_name_to_num(name: str) -> int | None:
     months = {
         "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
