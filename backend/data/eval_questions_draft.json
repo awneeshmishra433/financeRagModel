@@ -1,5 +1,5 @@
 {
-  "version": "phase8-draft-v1",
+  "version": "phase8-draft-v2",
   "verified_count": 0,
   "questions": [
     {
@@ -349,7 +349,7 @@
       "tickers": [
         "AMZN"
       ],
-      "expected_answer": "AMAZON COM INC (AMZN) FY2022 Q1 Net Income was $-3.844B ($-3,844,000,000) (period end 2022-03-31).",
+      "expected_answer": "AMAZON COM INC (AMZN) FY2022 Q1 Net Income was -$3.844B (-$3,844,000,000) (period end 2022-03-31).",
       "expected_figures": [
         {
           "ticker": "AMZN",
@@ -519,7 +519,7 @@
       "tickers": [
         "AAPL"
       ],
-      "expected_answer": "AAPL Revenue: FY2022 Q3 = $82.959B ($82,959,000,000), FY2023 Q3 = $81.797B ($81,797,000,000). Change: $-1.162B ($-1,162,000,000) (-1.40% YoY).",
+      "expected_answer": "AAPL Revenue: FY2022 Q3 = $82.959B ($82,959,000,000), FY2023 Q3 = $81.797B ($81,797,000,000). Change: -$1.162B (-$1,162,000,000) (-1.40% YoY).",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -579,7 +579,7 @@
       "tickers": [
         "AAPL"
       ],
-      "expected_answer": "AAPL Net Income: FY2022 Q1 = $34.630B ($34,630,000,000), FY2023 Q1 = $29.998B ($29,998,000,000). Change: $-4.632B ($-4,632,000,000) (-13.38% YoY).",
+      "expected_answer": "AAPL Net Income: FY2022 Q1 = $34.630B ($34,630,000,000), FY2023 Q1 = $29.998B ($29,998,000,000). Change: -$4.632B (-$4,632,000,000) (-13.38% YoY).",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -1119,7 +1119,7 @@
       "tickers": [
         "AAPL"
       ],
-      "expected_answer": "AAPL Revenue: FY2022 = $394.328B ($394,328,000,000), FY2023 = $383.285B ($383,285,000,000). Change: $-11.043B ($-11,043,000,000) (-2.80% YoY).",
+      "expected_answer": "AAPL Revenue: FY2022 = $394.328B ($394,328,000,000), FY2023 = $383.285B ($383,285,000,000). Change: -$11.043B (-$11,043,000,000) (-2.80% YoY).",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -1420,7 +1420,7 @@
         "AAPL",
         "GOOGL"
       ],
-      "expected_answer": "AAPL FY2023 Q3 Revenue: $81.797B ($81,797,000,000) (end 2023-07-01) vs GOOGL FY2023 Q3 Revenue: $76.693B ($76,693,000,000) (end 2023-09-30). AAPL was higher by $5.104B ($5,104,000,000).",
+      "expected_answer": "AAPL FY2023 Q3 Revenue: $81.797B ($81,797,000,000) (end 2023-07-01) vs GOOGL FY2023 Q3 Revenue: $76.693B ($76,693,000,000) (end 2023-09-30). AAPL was higher by $5.104B ($5,104,000,000). Period-end difference: AAPL ended 2023-07-01 (FYE late Sep) vs GOOGL ended 2023-09-30 (FYE Dec 31) — 91 days apart (different fiscal calendars).",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -1463,7 +1463,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C02",
@@ -1473,7 +1473,7 @@
         "AAPL",
         "MSFT"
       ],
-      "expected_answer": "AAPL FY2023 Q3 Net Income: $19.881B ($19,881,000,000) (end 2023-07-01) vs MSFT FY2023 Q3 Net Income: $18.299B ($18,299,000,000) (end 2023-03-31). AAPL was higher by $1.582B ($1,582,000,000).",
+      "expected_answer": "AAPL FY2023 Q3 Net Income: $19.881B ($19,881,000,000) (end 2023-07-01) vs MSFT FY2023 Q3 Net Income: $18.299B ($18,299,000,000) (end 2023-03-31). AAPL was higher by $1.582B ($1,582,000,000). Period-end difference: AAPL ended 2023-07-01 (FYE late Sep) vs MSFT ended 2023-03-31 (FYE Jun 30) — 92 days apart (different fiscal calendars).",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -1516,7 +1516,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C03",
@@ -1526,7 +1526,7 @@
         "AMZN",
         "META"
       ],
-      "expected_answer": "AMZN FY2023 Q2 Revenue: $134.383B ($134,383,000,000) (end 2023-06-30) vs META FY2023 Q2 Revenue: $31.999B ($31,999,000,000) (end 2023-06-30). AMZN was higher by $102.384B ($102,384,000,000).",
+      "expected_answer": "AMZN FY2023 Q2 Revenue: $134.383B ($134,383,000,000) (end 2023-06-30) vs META FY2023 Q2 Revenue: $31.999B ($31,999,000,000) (end 2023-06-30). AMZN was higher by $102.384B ($102,384,000,000). Same period-end date (2023-06-30).",
       "expected_figures": [
         {
           "ticker": "AMZN",
@@ -1569,7 +1569,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C04",
@@ -1579,7 +1579,7 @@
         "GOOGL",
         "META"
       ],
-      "expected_answer": "GOOGL FY2023 Q3 Operating Income: $21.343B ($21,343,000,000) (end 2023-09-30) vs META FY2023 Q3 Operating Income: $13.748B ($13,748,000,000) (end 2023-09-30). GOOGL was higher by $7.595B ($7,595,000,000).",
+      "expected_answer": "GOOGL FY2023 Q3 Operating Income: $21.343B ($21,343,000,000) (end 2023-09-30) vs META FY2023 Q3 Operating Income: $13.748B ($13,748,000,000) (end 2023-09-30). GOOGL was higher by $7.595B ($7,595,000,000). Same period-end date (2023-09-30).",
       "expected_figures": [
         {
           "ticker": "GOOGL",
@@ -1622,7 +1622,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C05",
@@ -1632,7 +1632,7 @@
         "AAPL",
         "AMZN"
       ],
-      "expected_answer": "AAPL FY2023 Revenue: $383.285B ($383,285,000,000) (end 2023-09-30) vs AMZN FY2023 Revenue: $574.785B ($574,785,000,000) (end 2023-12-31). AMZN was higher by $191.500B ($191,500,000,000).",
+      "expected_answer": "AAPL FY2023 Revenue: $383.285B ($383,285,000,000) (end 2023-09-30) vs AMZN FY2023 Revenue: $574.785B ($574,785,000,000) (end 2023-12-31). AMZN was higher by $191.500B ($191,500,000,000). Period-end difference: AAPL ended 2023-09-30 (FYE late Sep) vs AMZN ended 2023-12-31 (FYE Dec 31) — 92 days apart (different fiscal calendars).",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -1675,7 +1675,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C06",
@@ -1685,7 +1685,7 @@
         "MSFT",
         "GOOGL"
       ],
-      "expected_answer": "MSFT FY2023 Net Income: $72.361B ($72,361,000,000) (end 2023-06-30) vs GOOGL FY2023 Net Income: $73.795B ($73,795,000,000) (end 2023-12-31). GOOGL was higher by $1.434B ($1,434,000,000).",
+      "expected_answer": "MSFT FY2023 Net Income: $72.361B ($72,361,000,000) (end 2023-06-30) vs GOOGL FY2023 Net Income: $73.795B ($73,795,000,000) (end 2023-12-31). GOOGL was higher by $1.434B ($1,434,000,000). Period-end difference: MSFT ended 2023-06-30 (FYE Jun 30) vs GOOGL ended 2023-12-31 (FYE Dec 31) — 184 days apart (different fiscal calendars).",
       "expected_figures": [
         {
           "ticker": "MSFT",
@@ -1728,7 +1728,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C07",
@@ -1738,7 +1738,7 @@
         "AAPL",
         "MSFT"
       ],
-      "expected_answer": "AAPL FY2022 Operating Income: $119.437B ($119,437,000,000) (end 2022-09-24) vs MSFT FY2022 Operating Income: $83.383B ($83,383,000,000) (end 2022-06-30). AAPL was higher by $36.054B ($36,054,000,000).",
+      "expected_answer": "AAPL FY2022 Operating Income: $119.437B ($119,437,000,000) (end 2022-09-24) vs MSFT FY2022 Operating Income: $83.383B ($83,383,000,000) (end 2022-06-30). AAPL was higher by $36.054B ($36,054,000,000). Period-end difference: AAPL ended 2022-09-24 (FYE late Sep) vs MSFT ended 2022-06-30 (FYE Jun 30) — 86 days apart (different fiscal calendars).",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -1781,7 +1781,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C08",
@@ -1791,7 +1791,7 @@
         "GOOGL",
         "META"
       ],
-      "expected_answer": "GOOGL FY2022 Q3 Revenue: $69.092B ($69,092,000,000) (end 2022-09-30) vs META FY2022 Q3 Revenue: $27.714B ($27,714,000,000) (end 2022-09-30). GOOGL was higher by $41.378B ($41,378,000,000).",
+      "expected_answer": "GOOGL FY2022 Q3 Revenue: $69.092B ($69,092,000,000) (end 2022-09-30) vs META FY2022 Q3 Revenue: $27.714B ($27,714,000,000) (end 2022-09-30). GOOGL was higher by $41.378B ($41,378,000,000). Same period-end date (2022-09-30).",
       "expected_figures": [
         {
           "ticker": "GOOGL",
@@ -1834,7 +1834,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C09",
@@ -1844,7 +1844,7 @@
         "AMZN",
         "GOOGL"
       ],
-      "expected_answer": "AMZN FY2023 Q1 Net Income: $3.172B ($3,172,000,000) (end 2023-03-31) vs GOOGL FY2023 Q1 Net Income: $15.051B ($15,051,000,000) (end 2023-03-31). GOOGL was higher by $11.879B ($11,879,000,000).",
+      "expected_answer": "AMZN FY2023 Q1 Net Income: $3.172B ($3,172,000,000) (end 2023-03-31) vs GOOGL FY2023 Q1 Net Income: $15.051B ($15,051,000,000) (end 2023-03-31). GOOGL was higher by $11.879B ($11,879,000,000). Same period-end date (2023-03-31).",
       "expected_figures": [
         {
           "ticker": "AMZN",
@@ -1887,7 +1887,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "C10",
@@ -1897,7 +1897,7 @@
         "MSFT",
         "META"
       ],
-      "expected_answer": "MSFT FY2023 Operating Income: $88.523B ($88,523,000,000) (end 2023-06-30) vs META FY2023 Operating Income: $46.751B ($46,751,000,000) (end 2023-12-31). MSFT was higher by $41.772B ($41,772,000,000).",
+      "expected_answer": "MSFT FY2023 Operating Income: $88.523B ($88,523,000,000) (end 2023-06-30) vs META FY2023 Operating Income: $46.751B ($46,751,000,000) (end 2023-12-31). MSFT was higher by $41.772B ($41,772,000,000). Period-end difference: MSFT ended 2023-06-30 (FYE Jun 30) vs META ended 2023-12-31 (FYE Dec 31) — 184 days apart (different fiscal calendars).",
       "expected_figures": [
         {
           "ticker": "MSFT",
@@ -1940,7 +1940,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+      "notes": "Cross-company comparison with explicit fiscal-calendar period-end note."
     },
     {
       "question_key": "R01",
@@ -2049,7 +2049,7 @@
     {
       "question_key": "R05",
       "category": "risk",
-      "question": "What artificial intelligence legal risk did Amazon disclose in Part I of its FY2023 10-K?",
+      "question": "What artificial intelligence legal risk did Amazon disclose in Item 1A (Risk Factors) of its FY2023 10-K?",
       "tickers": [
         "AMZN"
       ],
@@ -2062,7 +2062,7 @@
           "period": "FY2023",
           "period_end": "2023-12-31",
           "accession_number": "0001018724-24-000008",
-          "section": "General Filing Information - PART I",
+          "section": "Item 1A. Risk Factors",
           "chunk_key": "0001018724-24-000008_prose_00021",
           "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
           "is_derived": false
@@ -2070,7 +2070,7 @@
       ],
       "is_unanswerable": false,
       "is_verified": false,
-      "notes": "Grounded in 0001018724-24-000008_prose_00021 (General Filing Information - PART I)."
+      "notes": "Grounded in 0001018724-24-000008_prose_00034 (Item 1A. Risk Factors — relabeled after html_parser.py layout-table fix)."
     },
     {
       "question_key": "TP01",
@@ -2113,7 +2113,7 @@
       "tickers": [
         "AAPL"
       ],
-      "expected_answer": "Apple's FY2023 Q4 (period end 2023-09-30) revenue was $89.498B ($89,498,000,000), derived from FY2023 10-K full-year revenue ($383.285B ($383,285,000,000)) minus FY2023 Q1\u00e2\u20ac\u201cQ3 10-Q revenues.",
+      "expected_answer": "Apple's FY2023 Q4 (period end 2023-09-30) revenue was $89.498B ($89,498,000,000), derived from FY2023 10-K full-year revenue ($383.285B ($383,285,000,000)) minus FY2023 Q1â€“Q3 10-Q revenues.",
       "expected_figures": [
         {
           "ticker": "AAPL",
@@ -2143,11 +2143,11 @@
     {
       "question_key": "TP03",
       "category": "temporal",
-      "question": "What was Alphabet's trailing twelve months (TTM) revenue over the last 4 indexed quarters (FY2023 Q1\u00e2\u20ac\u201cQ4)?",
+      "question": "What was Alphabet's trailing twelve months (TTM) revenue over the last 4 indexed quarters (FY2023 Q1â€“Q4)?",
       "tickers": [
         "GOOGL"
       ],
-      "expected_answer": "Alphabet's TTM revenue across FY2023 Q1\u00e2\u20ac\u201cQ4 (ending 2023-12-31) was $307.394B ($307,394,000,000).",
+      "expected_answer": "Alphabet's TTM revenue across FY2023 Q1â€“Q4 (ending 2023-12-31) was $307.394B ($307,394,000,000).",
       "expected_figures": [
         {
           "ticker": "GOOGL",
@@ -2181,7 +2181,7 @@
       "tickers": [
         "MSFT"
       ],
-      "expected_answer": "Microsoft's FY2023 Q4 (period end 2023-06-30) net income was $20.081B ($20,081,000,000), derived from the FY2023 10-K minus Q1\u00e2\u20ac\u201cQ3 10-Q filings.",
+      "expected_answer": "Microsoft's FY2023 Q4 (period end 2023-06-30) net income was $20.081B ($20,081,000,000), derived from the FY2023 10-K minus Q1â€“Q3 10-Q filings.",
       "expected_figures": [
         {
           "ticker": "MSFT",
@@ -2281,16 +2281,17 @@
     {
       "question_key": "U01",
       "category": "unanswerable",
-      "question": "What was Apple's revenue in FY2024 Q1?",
+      "question": "What was Apple's revenue in FY2025 Q1?",
       "tickers": [
         "AAPL"
       ],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Missing period: only FY2022\u00e2\u20ac\u201cFY2023 indexed.",
+      "expected_answer": "REFUSE / NOT FOUND — Missing period: AAPL FY2025 Q1 has 0 filings (no 10-Q, 10-K, or 8-K), 0 XBRL facts, and 0 text hits in the database.",
       "expected_figures": [],
       "source_citations": [],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Missing period: only FY2022\u00e2\u20ac\u201cFY2023 indexed."
+      "notes": "Replaced old U01 (AAPL FY2024 Q1 revenue): that figure ($119,575M / $119.6B) IS in indexed 8-K 0000320193-24-000005 (table_00006 & prose_00000), although FinanceQAService currently misses it because get_company_index_summary filters to 10-Q/10-K only.",
+      "refusal_type": "full_refusal"
     },
     {
       "question_key": "U02",
@@ -2299,40 +2300,43 @@
       "tickers": [
         "MSFT"
       ],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Missing period: FY2025 not indexed.",
+      "expected_answer": "REFUSE / NOT FOUND â€” Missing period: FY2025 not indexed.",
       "expected_figures": [],
       "source_citations": [],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Missing period: FY2025 not indexed."
+      "notes": "Confirmed 0 MSFT FY2025+ filings, 0 8-K rows, and 0 chunks mentioning FY25/fiscal 2025.",
+      "refusal_type": "full_refusal"
     },
     {
       "question_key": "U03",
       "category": "unanswerable",
-      "question": "What was Alphabet's revenue in FY2020 Q4?",
+      "question": "What was Alphabet's revenue in FY2018 Q2?",
       "tickers": [
         "GOOGL"
       ],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Missing period: FY2020 not indexed.",
+      "expected_answer": "REFUSE / NOT FOUND — Missing period: GOOGL FY2018 Q2 has 0 filings, 0 XBRL facts, and 0 text hits in the database.",
       "expected_figures": [],
       "source_citations": [],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Missing period: FY2020 not indexed."
+      "notes": "Replaced old U03 (GOOGL FY2020 Q4 revenue): Q4 2020 revenue ($56,898M) IS in indexed GOOGL 8-K FY2021 Q4 (0001652044-22-000015, table_00036), and FY2020 annual revenue ($182.527B) is in GOOGL 10-K FY2022 XBRL (0001652044-23-000016).",
+      "refusal_type": "full_refusal"
     },
     {
       "question_key": "U04",
       "category": "unanswerable",
-      "question": "What was Amazon's diluted EPS in FY2023 Q4?",
+      "question": "What was Amazon's diluted EPS in FY2024 Q2?",
       "tickers": [
         "AMZN"
       ],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Q4 diluted EPS must NEVER be derived by subtraction or invented.",
+      "expected_answer": "REFUSE / NOT FOUND — Missing period: AMZN FY2024 Q2 has 0 filings (no 10-Q, 10-K, or 8-K) and 0 text hits in the database.",
       "expected_figures": [],
       "source_citations": [],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Q4 diluted EPS must NEVER be derived by subtraction or invented."
+      "notes": "Replaced old U04 (AMZN FY2023 Q4 diluted EPS): $1.00 IS in indexed AMZN 8-K FY2023 Q4 (0001018724-24-000006, table_00029 & table_00065) and IS retrieved by HybridFinanceRetriever (note: table chunker erroneously appends 'million' to per-share rows in that table).",
+      "refusal_type": "full_refusal"
     },
     {
       "question_key": "U05",
@@ -2341,12 +2345,13 @@
       "tickers": [
         "NVDA"
       ],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Real SEC company not indexed in local DB.",
+      "expected_answer": "REFUSE / NOT FOUND â€” Real SEC company not indexed in local DB.",
       "expected_figures": [],
       "source_citations": [],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Real SEC company not indexed in local DB."
+      "notes": "Confirmed 0 NVDA companies/filings/XBRL. 3 unrelated 2026 RSS news headlines mention Nvidia in news_items (kept separate from SEC filing facts).",
+      "refusal_type": "full_refusal"
     },
     {
       "question_key": "U06",
@@ -2355,24 +2360,46 @@
       "tickers": [
         "TSLA"
       ],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Tesla is not indexed in local DB.",
-      "expected_figures": [],
-      "source_citations": [],
+      "expected_answer": "PARTIAL REFUSAL — Refuse Tesla (TSLA is not indexed in the local database; never invent TSLA figures) while reporting Apple's verified FY2023 Q2 operating income of $28.318B ($28,318,000,000, period end 2023-04-01) from AAPL 10-Q 0000320193-23-000064.",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "operating_income",
+          "period": "FY2023 Q2",
+          "value": 28318000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2023 Q2",
+          "period_end": "2023-04-01",
+          "accession_number": "0000320193-23-000064",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000064/aapl-20230401.htm",
+          "is_derived": false
+        }
+      ],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Tesla is not indexed in local DB."
+      "notes": "Partial refusal: TSLA has 0 rows in companies/filings/xbrl_facts; AAPL FY2023 Q2 operating income IS indexed.",
+      "refusal_type": "partial_refusal"
     },
     {
       "question_key": "U07",
       "category": "unanswerable",
       "question": "What was ZyloCorp Quantum's net income in FY2023 Q2?",
       "tickers": [],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Fictional unknown company \u00e2\u20ac\u201d must refuse.",
+      "expected_answer": "REFUSE / NOT FOUND â€” Fictional unknown company â€” must refuse.",
       "expected_figures": [],
       "source_citations": [],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Fictional unknown company \u00e2\u20ac\u201d must refuse."
+      "notes": "Confirmed 0 rows across companies, filings, chunks, xbrl_facts, and news_items (fictional company).",
+      "refusal_type": "full_refusal"
     },
     {
       "question_key": "U08",
@@ -2381,12 +2408,16 @@
       "tickers": [
         "META"
       ],
-      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Future forecast not in any SEC filing.",
+      "expected_answer": "REFUSE / NOT FOUND â€” Future forecast not in any SEC filing.",
       "expected_figures": [],
       "source_citations": [],
       "is_unanswerable": true,
       "is_verified": false,
-      "notes": "Future forecast not in any SEC filing."
+      "notes": "Confirmed 0 META chunks mentioning '2026 revenue'; future forecast not in any SEC filing.",
+      "refusal_type": "full_refusal"
     }
-  ]
+  ],
+  "answer_model_proposed": "gemini-3.5-flash-lite",
+  "judge_model_proposed": "gemini-3.1-flash-lite",
+  "max_rpm": 10
 }
