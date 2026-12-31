@@ -36,7 +36,11 @@ from app.services.agent import (
 )
 from app.services.file_storage import get_file_storage
 from app.services.finance.qa import FinanceQAService, format_friendly_llm_error
-from app.services.finance.query_understanding import is_financial_research_question
+from app.services.finance.query_understanding import (
+    is_financial_research_question,
+    is_uploaded_file_question,
+    resolve_followup_question,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +65,7 @@ class AgentSession:
         self.current_conversation_id: str | None = None
         # The conversation ``conversation_history`` belongs to.
         self._history_conversation_id: str | None = None
+        self._uploaded_file_ids: list[str] = []
         self._turn_task: asyncio.Task[None] | None = None
         self._ask_user_future: asyncio.Future[list[dict[str, Any]]] | None = None
 
@@ -176,14 +181,38 @@ class AgentSession:
                 else []
             )
             self._history_conversation_id = self.current_conversation_id
+            self._uploaded_file_ids = []
+
+        if file_ids:
+            for fid in file_ids:
+                s_fid = str(fid)
+                if s_fid not in self._uploaded_file_ids:
+                    self._uploaded_file_ids.append(s_fid)
 
         await send_event(self.websocket, "user_prompt", {"content": user_message})
 
-        # Phase 6 chat fix: deterministically route financial questions through our
-        # grounded SEC retrieval + XBRL + Phase 6 verification pipeline (never model memory).
-        if not file_ids and is_financial_research_question(user_message):
-            await self._handle_finance_turn(user_message)
-            return
+        # Private uploaded PDF/DOCX/TXT questions MUST NEVER route to the SEC pipeline
+        # (even if the user asks about "revenue" inside their uploaded file).
+        if is_uploaded_file_question(
+            user_message,
+            has_attached_files=bool(file_ids),
+            conversation_has_files=bool(self._uploaded_file_ids),
+        ):
+            # Re-attach owner's private uploaded file(s) from earlier in this conversation
+            # when asking a follow-up without re-uploading.
+            effective_file_ids = file_ids if file_ids else list(self._uploaded_file_ids[-2:])
+            file_ids = effective_file_ids
+        else:
+            # Resolve short elliptical follow-ups (e.g. "What about Q2?" after an Apple question).
+            expanded_q, followup_note = resolve_followup_question(user_message, self.conversation_history)
+            if is_financial_research_question(expanded_q):
+                await self._handle_finance_turn(
+                    user_message=user_message,
+                    effective_question=expanded_q,
+                    followup_note=followup_note,
+                    explicit_tickers=data.get("tickers"),
+                )
+                return
 
         try:
             assistant = get_agent(
@@ -239,18 +268,35 @@ class AgentSession:
             logger.exception("Error processing agent request")
             await send_event(self.websocket, "error", {"message": format_friendly_llm_error(e)})
 
-    async def _handle_finance_turn(self, user_message: str) -> None:
+    async def _handle_finance_turn(
+        self,
+        *,
+        user_message: str,
+        effective_question: str,
+        followup_note: str | None = None,
+        explicit_tickers: list[str] | None = None,
+    ) -> None:
         """Execute a financial chat turn through FinanceQAService + Phase 6 verification."""
         try:
+            # Emit model_request_start FIRST so the frontend creates the streaming assistant bubble!
+            await send_event(self.websocket, "model_request_start", {})
             await send_event(
                 self.websocket,
                 "tool_call",
                 {
                     "tool_call_id": "finance_pipeline",
                     "tool_name": "answer_finance_question",
-                    "args": {"question": user_message},
+                    "args": {"question": effective_question},
                 },
             )
+
+            async def _on_progress(step: str, detail: str) -> None:
+                await send_event(
+                    self.websocket,
+                    "progress",
+                    {"step": step, "detail": detail},
+                )
+
             async with get_db_context() as db:
                 result = await FinanceQAService(
                     db,
@@ -258,12 +304,21 @@ class AgentSession:
                     synthesize=True,
                     run_verification=True,
                     run_llm_judge=True,
-                ).answer_question(user_message)
+                ).answer_question(
+                    effective_question,
+                    tickers=explicit_tickers,
+                    progress_callback=_on_progress,
+                )
 
             answer_text = result["answer"]
+            if followup_note:
+                answer_text = f"*{followup_note}*\n\n" + answer_text
             ver = result.get("verification")
             if ver is not None:
-                badge = f"\n\n---\n*Verification: **{ver['status']}** (faithfulness score: {ver['faithfulness_score']:.2f}, threshold: {ver['threshold']:.2f})*"
+                badge = (
+                    f"\n\n---\n*Verification: **{ver['status']}** "
+                    f"(faithfulness score: {ver['faithfulness_score']:.2f}, threshold: {ver['threshold']:.2f})*"
+                )
                 answer_text = answer_text + badge
 
             await send_event(
@@ -279,6 +334,11 @@ class AgentSession:
             )
             if ver is not None:
                 await send_event(self.websocket, "verification", ver)
+            if result.get("citations"):
+                await send_event(self.websocket, "finance_citations", {"citations": result["citations"]})
+            if result.get("chart_data"):
+                await send_event(self.websocket, "finance_chart", {"chart_data": result["chart_data"]})
+
             await send_event(
                 self.websocket,
                 "part_start",
@@ -291,6 +351,7 @@ class AgentSession:
             )
             await send_event(self.websocket, "final_result", {"output": answer_text})
 
+            # Store effective_question? Keep user_message for accurate UI history, plus persist metadata.
             self.conversation_history.append({"role": "user", "content": user_message})
             self.conversation_history.append({"role": "assistant", "content": answer_text})
 
@@ -304,7 +365,7 @@ class AgentSession:
                         {
                             "tool_call_id": "finance_pipeline",
                             "tool_name": "answer_finance_question",
-                            "args": {"question": user_message},
+                            "args": {"question": effective_question},
                             "result": f"citations={len(result['citations'])}, figures={len(result['figures'])}",
                         }
                     ],
@@ -358,6 +419,10 @@ class AgentSession:
         async with get_db_context() as file_db:
             attached_files = await get_conversation_service(file_db).list_attached_files(file_ids)
             for chat_file in attached_files:
+                # Enforce strict per-owner isolation before exposing any parsed content to the LLM.
+                if str(chat_file.user_id) != str(self.user.id):
+                    logger.warning("Blocked unauthorized file access attempt: user=%s file=%s", self.user.id, chat_file.id)
+                    continue
                 try:
                     if chat_file.file_type == "image":
                         file_data = await storage.load(chat_file.storage_path)
