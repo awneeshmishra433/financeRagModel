@@ -229,8 +229,9 @@ export function ChatInput({
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files;
       if (!files || files.length === 0) return;
+      const selected = Array.from(files);
       e.target.value = "";
-      await uploadFiles(Array.from(files));
+      await uploadFiles(selected);
     },
     [uploadFiles],
   );
