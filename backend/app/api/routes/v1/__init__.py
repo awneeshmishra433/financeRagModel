@@ -13,6 +13,7 @@ from app.api.routes.v1 import rag
 from app.api.routes.v1 import files
 from app.api.routes.v1 import me_slash_commands
 from app.api.routes.v1 import admin_stats
+from app.api.routes.v1 import finance
 
 v1_router = APIRouter()
 
@@ -41,3 +42,4 @@ v1_router.include_router(
     me_slash_commands.router, prefix="/me/slash-commands", tags=["me:slash-commands"]
 )
 v1_router.include_router(admin_stats.router, prefix="/admin", tags=["admin:stats"])
+v1_router.include_router(finance.router, prefix="/finance", tags=["finance"])
