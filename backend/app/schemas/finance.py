@@ -93,6 +93,7 @@ class FinanceQueryResponse(BaseModel):
     citations: list[FinanceCitation]
     notes: list[str]
     verification: dict | None = None
+    chart_data: dict | None = None
     llm_error: str | None = None
     model: str
     latency_ms: float
