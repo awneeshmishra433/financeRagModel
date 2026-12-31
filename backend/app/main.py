@@ -47,11 +47,29 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[LifespanState, None]:
     setup_cache(redis_client)
     embedder: EmbeddingService | None = None
     try:
+        import asyncio as _asyncio
+        import time as _time
+
+        t_emb = _time.perf_counter()
         embedder = EmbeddingService(settings=settings.rag)
-        embedder.warmup()
+        await _asyncio.to_thread(embedder.warmup)
         state["embedding_service"] = embedder
+        logger.info("Embedding model warmed up in %.1f ms", (_time.perf_counter() - t_emb) * 1000)
     except Exception as e:
         logger.error("Embedding service warmup failed: %s. RAG will not be available.", e)
+    # Preload cross-encoder reranker at startup so first finance query has zero cold-start delay.
+    try:
+        import asyncio as _asyncio
+        import time as _time
+
+        from app.services.finance.retrieval import warm_cross_encoder
+
+        t_ce = _time.perf_counter()
+        loaded = await _asyncio.to_thread(warm_cross_encoder)
+        if loaded:
+            logger.info("Cross-encoder reranker warmed up in %.1f ms", (_time.perf_counter() - t_ce) * 1000)
+    except Exception as e:
+        logger.warning("Cross-encoder warmup skipped: %s", e)
     if embedder is not None:
         try:
             vector_store = PgVectorStore(settings=settings.rag, embedding_service=embedder)
