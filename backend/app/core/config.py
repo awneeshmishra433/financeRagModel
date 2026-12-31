@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     TIMEZONE: str = "UTC"  # IANA timezone (e.g. "UTC", "Europe/Warsaw", "America/New_York")
     MODELS_CACHE_DIR: Path = Path("./models_cache")
     MEDIA_DIR: Path = Path("./media")
+    FINANCE_DATA_DIR: Path = Path("./data/finance")
+    SEC_USER_AGENT: str = ""
+    SEC_MIN_REQUEST_INTERVAL: float = 0.25  # <= 4 req/s (prompt requires < 5 req/s)
+    CHUNK_MAX_WORDPIECES: int = 256
     MAX_UPLOAD_SIZE_MB: int = 50  # Max file upload size in MB
     # Soft per-org storage cap surfaced on /billing — not enforced yet (5 GB).
     STORAGE_SOFT_LIMIT_BYTES: int = 5 * 1024 * 1024 * 1024
@@ -129,11 +133,12 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS: int = 100
     RATE_LIMIT_PERIOD: int = 60  # seconds
     GOOGLE_API_KEY: str = ""
-    AI_MODEL: str = "gemini-3.8-flash"
+    AI_MODEL: str = "gemini-3.5-flash"
     AI_TEMPERATURE: float = 0.7
     AI_THINKING_ENABLED: bool = False
     AI_THINKING_EFFORT: str = "medium"  # "low", "medium", "high"
     AI_AVAILABLE_MODELS: list[str] = [
+        "gemini-3.5-flash",
         "gemini-3.8-flash",
         "gemini-2.5-flash",
         "gemini-2.5-pro",
