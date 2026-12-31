@@ -128,6 +128,46 @@ class FilingChunker:
             chunks.append(f"{header}\n\n{' '.join(current)}")
         return chunks
 
+    @staticmethod
+    def _is_non_monetary_context(metric_label: str, col_header: str, val: str) -> bool:
+        """Return True when a cell must NOT get a '$... million' suffix from table units."""
+        v = val.strip()
+        if not v or not any(ch.isdigit() for ch in v):
+            return True  # e.g. "N/A", "—", "-", text labels
+        low_v = v.lower()
+        if v.endswith("%") or "million" in low_v or "billion" in low_v or "thousand" in low_v:
+            return True
+        low_lbl = metric_label.lower()
+        low_col = col_header.lower()
+        if any(tok in low_col for tok in ("%", "change", "margin", "ratio", "bps", "basis point")):
+            return True
+        return any(
+            tok in low_lbl
+            for tok in (
+                "per share",
+                "per diluted share",
+                "per basic share",
+                "earnings per share",
+                "loss per share",
+                "eps",
+                "weighted-average shares",
+                "weighted average shares",
+                "number of shares",
+                "shares used",
+                "diluted shares",
+                "basic shares",
+                "percent",
+                "margin",
+                "ratio",
+                "basis point",
+                "employees",
+                "headcount",
+                "y/y %",
+                "% change",
+                "effective tax rate",
+            )
+        )
+
     def _format_row_lines(self, table: ParsedTable, row: ParsedTableRow) -> list[str]:
         if not row.values:
             heading_label = row.label
@@ -142,18 +182,15 @@ class FilingChunker:
             metric_label += " (Revenue)"
 
         lines = [f"Metric: {metric_label}"]
+        table_in_millions = "million" in table.unit_note.lower()
         for idx, val in enumerate(row.values):
             col_header = table.column_headers[idx] if idx < len(table.column_headers) else f"Col {idx + 1}"
             formatted_val = val
-            if (
-                "million" in table.unit_note.lower()
-                and not val.endswith("%")
-                and "million" not in val.lower()
-                and "$" not in val
-            ):
-                formatted_val = f"${val} million"
-            elif "$" in val and "million" in table.unit_note.lower() and "million" not in val.lower():
-                formatted_val = f"{val} million"
+            if table_in_millions and not self._is_non_monetary_context(metric_label, col_header, val):
+                if "$" not in val:
+                    formatted_val = f"${val} million"
+                elif "million" not in val.lower():
+                    formatted_val = f"{val} million"
             lines.append(f"  - {col_header}: {formatted_val}")
         return lines
 
