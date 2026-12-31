@@ -2,14 +2,14 @@
 
 import { useState, type ChangeEvent } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Lock, Upload, X } from "lucide-react";
-
-interface UploadedFileResult {
-  id: string;
-  filename: string;
-  mime_type: string;
-  size: number;
-  file_type: string;
-}
+import {
+  SHARED_MAX_UPLOAD_MB,
+  SHARED_UPLOAD_ACCEPT,
+  SHARED_UPLOAD_PRIVACY_NOTE,
+  uploadFile,
+  validateUploadFile,
+  type FileUploadResponse,
+} from "@/lib/file-api";
 
 export function FinanceUploadModal({
   open,
@@ -18,41 +18,42 @@ export function FinanceUploadModal({
 }: {
   open: boolean;
   onClose: () => void;
-  onUploaded: (file: UploadedFileResult) => void;
+  onUploaded: (file: FileUploadResponse) => void;
 }) {
   const [selected, setSelected] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<UploadedFileResult | null>(null);
+  const [success, setSuccess] = useState<FileUploadResponse | null>(null);
 
   if (!open) return null;
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] ?? null;
+    setSuccess(null);
+    if (!f) {
+      setSelected(null);
+      setError(null);
+      return;
+    }
+    const check = validateUploadFile(f);
+    if (!check.ok) {
+      setSelected(null);
+      setError(check.error);
+      return;
+    }
     setSelected(f);
     setError(null);
-    setSuccess(null);
   };
 
   const handleUpload = async () => {
     if (!selected) {
-      setError("Please select a PDF, TXT, or DOCX file first.");
+      setError("Please select a supported file first.");
       return;
     }
     setUploading(true);
     setError(null);
     try {
-      const formData = new FormData();
-      formData.append("file", selected);
-      const res = await fetch("/api/files/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({}));
-        throw new Error((errBody as { detail?: string }).detail || `Upload failed (HTTP ${res.status})`);
-      }
-      const data = (await res.json()) as UploadedFileResult;
+      const data = await uploadFile(selected);
       setSuccess(data);
       onUploaded(data);
     } catch (err) {
@@ -88,30 +89,32 @@ export function FinanceUploadModal({
 
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 p-3 text-xs text-blue-800 dark:text-blue-300">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>
-            Private to your account only. Questions about uploaded files stay isolated and are{" "}
-            <strong>never</strong> mixed into SEC filing evidence.
-          </span>
+          <span>{SHARED_UPLOAD_PRIVACY_NOTE}</span>
         </div>
 
         <label className="border-border hover:bg-muted/40 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors">
           <Upload className="text-muted-foreground h-6 w-6" />
           <span className="text-sm font-medium">
-            {selected ? selected.name : "Choose a PDF, DOCX, or TXT file"}
+            {selected ? selected.name : "Choose a PDF, DOCX, TXT, MD, CSV, JSON, or image"}
           </span>
           <span className="text-muted-foreground text-xs">
-            {selected ? `${(selected.size / 1024).toFixed(1)} KB` : "Earnings transcripts, notes, or scanned PDFs"}
+            {selected
+              ? `${(selected.size / 1024).toFixed(1)} KB`
+              : `Max ${SHARED_MAX_UPLOAD_MB} MB · private to your account`}
           </span>
           <input
             type="file"
-            accept=".pdf,.txt,.md,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            accept={SHARED_UPLOAD_ACCEPT}
             className="sr-only"
             onChange={handleFileChange}
           />
         </label>
 
         {error && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-700 dark:text-red-300">
+          <div
+            role="alert"
+            className="mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-700 dark:text-red-300"
+          >
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
