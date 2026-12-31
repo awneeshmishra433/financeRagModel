@@ -1,0 +1,2392 @@
+{
+  "version": "phase8-draft-v1",
+  "verified_count": 0,
+  "questions": [
+    {
+      "question_key": "L01",
+      "category": "lookup",
+      "question": "What was Apple's revenue in FY2023 Q3?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "Apple Inc. (AAPL) FY2023 Q3 Revenue was $81.797B ($81,797,000,000) (period end 2023-07-01).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 81797000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-07-01",
+          "accession_number": "0000320193-23-000077",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000077/aapl-20230701.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0000320193-23-000077"
+    },
+    {
+      "question_key": "L02",
+      "category": "lookup",
+      "question": "What was Apple's net income in FY2023 Q1?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "Apple Inc. (AAPL) FY2023 Q1 Net Income was $29.998B ($29,998,000,000) (period end 2022-12-31).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "net_income",
+          "period": "FY2023 Q1",
+          "value": 29998000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2023 Q1",
+          "period_end": "2022-12-31",
+          "accession_number": "0000320193-23-000006",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000006/aapl-20221231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0000320193-23-000006"
+    },
+    {
+      "question_key": "L03",
+      "category": "lookup",
+      "question": "What was Apple's diluted EPS in FY2022 Q2?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "Apple Inc. (AAPL) FY2022 Q2 Diluted EPS was $1.52/share (period end 2022-03-26).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "diluted_eps",
+          "period": "FY2022 Q2",
+          "value": 1.52,
+          "unit": "USD/shares",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2022 Q2",
+          "period_end": "2022-03-26",
+          "accession_number": "0000320193-22-000059",
+          "section": "SEC XBRL (EarningsPerShareDiluted)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000059/aapl-20220326.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0000320193-22-000059"
+    },
+    {
+      "question_key": "L04",
+      "category": "lookup",
+      "question": "What was Microsoft's revenue in FY2023 Q3?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "MICROSOFT CORP (MSFT) FY2023 Q3 Revenue was $52.857B ($52,857,000,000) (period end 2023-03-31).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 52857000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-03-31",
+          "accession_number": "0000950170-23-014423",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023014423/msft-20230331.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0000950170-23-014423"
+    },
+    {
+      "question_key": "L05",
+      "category": "lookup",
+      "question": "What was Microsoft's operating income in FY2023 Q2?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "MICROSOFT CORP (MSFT) FY2023 Q2 Operating Income was $20.399B ($20,399,000,000) (period end 2022-12-31).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "operating_income",
+          "period": "FY2023 Q2",
+          "value": 20399000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2023 Q2",
+          "period_end": "2022-12-31",
+          "accession_number": "0001564590-23-000733",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459023000733/msft-10q_20221231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001564590-23-000733"
+    },
+    {
+      "question_key": "L06",
+      "category": "lookup",
+      "question": "What was Microsoft's gross profit in FY2022 Q1?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "MICROSOFT CORP (MSFT) FY2022 Q1 Gross Profit was $31.671B ($31,671,000,000) (period end 2021-09-30).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "gross_profit",
+          "period": "FY2022 Q1",
+          "value": 31671000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2022 Q1",
+          "period_end": "2021-09-30",
+          "accession_number": "0001564590-21-051992",
+          "section": "SEC XBRL (GrossProfit)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459021051992/msft-10q_20210930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001564590-21-051992"
+    },
+    {
+      "question_key": "L07",
+      "category": "lookup",
+      "question": "What was Alphabet's revenue in FY2023 Q3?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "Alphabet Inc. (GOOGL) FY2023 Q3 Revenue was $76.693B ($76,693,000,000) (period end 2023-09-30).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 76693000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001652044-23-000094",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000094/goog-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001652044-23-000094"
+    },
+    {
+      "question_key": "L08",
+      "category": "lookup",
+      "question": "What was Alphabet's net income in FY2022 Q2?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "Alphabet Inc. (GOOGL) FY2022 Q2 Net Income was $16.002B ($16,002,000,000) (period end 2022-06-30).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "net_income",
+          "period": "FY2022 Q2",
+          "value": 16002000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2022 Q2",
+          "period_end": "2022-06-30",
+          "accession_number": "0001652044-22-000071",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000071/goog-20220630.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001652044-22-000071"
+    },
+    {
+      "question_key": "L09",
+      "category": "lookup",
+      "question": "What was Alphabet's diluted EPS in FY2023 Q1?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "Alphabet Inc. (GOOGL) FY2023 Q1 Diluted EPS was $1.17/share (period end 2023-03-31).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "diluted_eps",
+          "period": "FY2023 Q1",
+          "value": 1.17,
+          "unit": "USD/shares",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2023 Q1",
+          "period_end": "2023-03-31",
+          "accession_number": "0001652044-23-000045",
+          "section": "SEC XBRL (EarningsPerShareDiluted)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000045/goog-20230331.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001652044-23-000045"
+    },
+    {
+      "question_key": "L10",
+      "category": "lookup",
+      "question": "What was Amazon's revenue in FY2023 Q2?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "AMAZON COM INC (AMZN) FY2023 Q2 Revenue was $134.383B ($134,383,000,000) (period end 2023-06-30).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023 Q2",
+          "value": 134383000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q2",
+          "period_end": "2023-06-30",
+          "accession_number": "0001018724-23-000012",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000012/amzn-20230630.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001018724-23-000012"
+    },
+    {
+      "question_key": "L11",
+      "category": "lookup",
+      "question": "What was Amazon's net income (or loss) in FY2022 Q1?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "AMAZON COM INC (AMZN) FY2022 Q1 Net Income was $-3.844B ($-3,844,000,000) (period end 2022-03-31).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "net_income",
+          "period": "FY2022 Q1",
+          "value": -3844000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2022 Q1",
+          "period_end": "2022-03-31",
+          "accession_number": "0001018724-22-000013",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000013/amzn-20220331.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001018724-22-000013"
+    },
+    {
+      "question_key": "L12",
+      "category": "lookup",
+      "question": "What was Amazon's operating income in FY2023 Q3?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "AMAZON COM INC (AMZN) FY2023 Q3 Operating Income was $11.188B ($11,188,000,000) (period end 2023-09-30).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "operating_income",
+          "period": "FY2023 Q3",
+          "value": 11188000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001018724-23-000018",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000018/amzn-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001018724-23-000018"
+    },
+    {
+      "question_key": "L13",
+      "category": "lookup",
+      "question": "What was Meta Platforms' revenue in FY2023 Q3?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "Meta Platforms, Inc. (META) FY2023 Q3 Revenue was $34.146B ($34,146,000,000) (period end 2023-09-30).",
+      "expected_figures": [
+        {
+          "ticker": "META",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 34146000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001326801-23-000103",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000103/meta-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001326801-23-000103"
+    },
+    {
+      "question_key": "L14",
+      "category": "lookup",
+      "question": "What was Meta Platforms' net income in FY2022 Q3?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "Meta Platforms, Inc. (META) FY2022 Q3 Net Income was $4.395B ($4,395,000,000) (period end 2022-09-30).",
+      "expected_figures": [
+        {
+          "ticker": "META",
+          "metric": "net_income",
+          "period": "FY2022 Q3",
+          "value": 4395000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001326801-22-000108",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000108/meta-20220930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-Q 0001326801-22-000108"
+    },
+    {
+      "question_key": "L15",
+      "category": "lookup",
+      "question": "What was Meta Platforms' full-year FY2023 diluted EPS?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "Meta Platforms, Inc. (META) FY2023 Diluted EPS was $14.87/share (period end 2023-12-31).",
+      "expected_figures": [
+        {
+          "ticker": "META",
+          "metric": "diluted_eps",
+          "period": "FY2023",
+          "value": 14.87,
+          "unit": "USD/shares",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "META",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001326801-24-000012",
+          "section": "SEC XBRL (EarningsPerShareDiluted)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Source: 10-K 0001326801-24-000012"
+    },
+    {
+      "question_key": "T01",
+      "category": "trend",
+      "question": "How did Apple's FY2023 Q3 revenue compare YoY to FY2022 Q3?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "AAPL Revenue: FY2022 Q3 = $82.959B ($82,959,000,000), FY2023 Q3 = $81.797B ($81,797,000,000). Change: $-1.162B ($-1,162,000,000) (-1.40% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2022 Q3",
+          "value": 82959000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 81797000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023 Q3",
+          "value": -1.4,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-06-25",
+          "accession_number": "0000320193-22-000070",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000070/aapl-20220625.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-07-01",
+          "accession_number": "0000320193-23-000077",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000077/aapl-20230701.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T02",
+      "category": "trend",
+      "question": "What was the YoY percentage change in Apple's net income from FY2022 Q1 to FY2023 Q1?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "AAPL Net Income: FY2022 Q1 = $34.630B ($34,630,000,000), FY2023 Q1 = $29.998B ($29,998,000,000). Change: $-4.632B ($-4,632,000,000) (-13.38% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "net_income",
+          "period": "FY2022 Q1",
+          "value": 34630000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "metric": "net_income",
+          "period": "FY2023 Q1",
+          "value": 29998000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "metric": "net_income_yoy_pct",
+          "period": "FY2023 Q1",
+          "value": -13.38,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2022 Q1",
+          "period_end": "2021-12-25",
+          "accession_number": "0000320193-22-000007",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000007/aapl-20211225.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2023 Q1",
+          "period_end": "2022-12-31",
+          "accession_number": "0000320193-23-000006",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000006/aapl-20221231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T03",
+      "category": "trend",
+      "question": "What was Microsoft's YoY revenue growth from FY2022 Q3 to FY2023 Q3?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "MSFT Revenue: FY2022 Q3 = $49.360B ($49,360,000,000), FY2023 Q3 = $52.857B ($52,857,000,000). Change: $3.497B ($3,497,000,000) (+7.08% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "revenue",
+          "period": "FY2022 Q3",
+          "value": 49360000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 52857000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023 Q3",
+          "value": 7.08,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-03-31",
+          "accession_number": "0001564590-22-015675",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022015675/msft-10q_20220331.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-03-31",
+          "accession_number": "0000950170-23-014423",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023014423/msft-20230331.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T04",
+      "category": "trend",
+      "question": "How did Microsoft's operating income change YoY from FY2022 Q1 to FY2023 Q1?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "MSFT Operating Income: FY2022 Q1 = $20.238B ($20,238,000,000), FY2023 Q1 = $21.518B ($21,518,000,000). Change: $1.280B ($1,280,000,000) (+6.32% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "operating_income",
+          "period": "FY2022 Q1",
+          "value": 20238000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "operating_income",
+          "period": "FY2023 Q1",
+          "value": 21518000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "operating_income_yoy_pct",
+          "period": "FY2023 Q1",
+          "value": 6.32,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2022 Q1",
+          "period_end": "2021-09-30",
+          "accession_number": "0001564590-21-051992",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459021051992/msft-10q_20210930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2023 Q1",
+          "period_end": "2022-09-30",
+          "accession_number": "0001564590-22-035087",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022035087/msft-10q_20220930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T05",
+      "category": "trend",
+      "question": "What was Alphabet's YoY revenue growth from FY2022 Q3 to FY2023 Q3?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "GOOGL Revenue: FY2022 Q3 = $69.092B ($69,092,000,000), FY2023 Q3 = $76.693B ($76,693,000,000). Change: $7.601B ($7,601,000,000) (+11.00% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue",
+          "period": "FY2022 Q3",
+          "value": 69092000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 76693000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023 Q3",
+          "value": 11.0,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001652044-22-000090",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000090/goog-20220930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001652044-23-000094",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000094/goog-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T06",
+      "category": "trend",
+      "question": "How did Alphabet's net income change YoY from FY2022 Q3 to FY2023 Q3?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "GOOGL Net Income: FY2022 Q3 = $13.910B ($13,910,000,000), FY2023 Q3 = $19.689B ($19,689,000,000). Change: $5.779B ($5,779,000,000) (+41.55% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "net_income",
+          "period": "FY2022 Q3",
+          "value": 13910000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "net_income",
+          "period": "FY2023 Q3",
+          "value": 19689000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "net_income_yoy_pct",
+          "period": "FY2023 Q3",
+          "value": 41.55,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001652044-22-000090",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000090/goog-20220930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001652044-23-000094",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000094/goog-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T07",
+      "category": "trend",
+      "question": "What was Amazon's YoY revenue growth from FY2022 Q2 to FY2023 Q2?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "AMZN Revenue: FY2022 Q2 = $121.234B ($121,234,000,000), FY2023 Q2 = $134.383B ($134,383,000,000). Change: $13.149B ($13,149,000,000) (+10.85% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2022 Q2",
+          "value": 121234000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023 Q2",
+          "value": 134383000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023 Q2",
+          "value": 10.85,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2022 Q2",
+          "period_end": "2022-06-30",
+          "accession_number": "0001018724-22-000019",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000019/amzn-20220630.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q2",
+          "period_end": "2023-06-30",
+          "accession_number": "0001018724-23-000012",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000012/amzn-20230630.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T08",
+      "category": "trend",
+      "question": "How did Amazon's operating income change YoY from FY2022 Q3 to FY2023 Q3?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "AMZN Operating Income: FY2022 Q3 = $2.525B ($2,525,000,000), FY2023 Q3 = $11.188B ($11,188,000,000). Change: $8.663B ($8,663,000,000) (+343.09% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "operating_income",
+          "period": "FY2022 Q3",
+          "value": 2525000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "operating_income",
+          "period": "FY2023 Q3",
+          "value": 11188000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "operating_income_yoy_pct",
+          "period": "FY2023 Q3",
+          "value": 343.09,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001018724-22-000023",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000023/amzn-20220930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001018724-23-000018",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000018/amzn-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T09",
+      "category": "trend",
+      "question": "What was Meta Platforms' YoY revenue growth from FY2022 Q3 to FY2023 Q3?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "META Revenue: FY2022 Q3 = $27.714B ($27,714,000,000), FY2023 Q3 = $34.146B ($34,146,000,000). Change: $6.432B ($6,432,000,000) (+23.21% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "META",
+          "metric": "revenue",
+          "period": "FY2022 Q3",
+          "value": 27714000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 34146000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023 Q3",
+          "value": 23.21,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001326801-22-000108",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000108/meta-20220930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001326801-23-000103",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000103/meta-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T10",
+      "category": "trend",
+      "question": "What was the YoY change in Meta Platforms' net income from FY2022 Q3 to FY2023 Q3?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "META Net Income: FY2022 Q3 = $4.395B ($4,395,000,000), FY2023 Q3 = $11.583B ($11,583,000,000). Change: $7.188B ($7,188,000,000) (+163.55% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "META",
+          "metric": "net_income",
+          "period": "FY2022 Q3",
+          "value": 4395000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "net_income",
+          "period": "FY2023 Q3",
+          "value": 11583000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "net_income_yoy_pct",
+          "period": "FY2023 Q3",
+          "value": 163.55,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001326801-22-000108",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000108/meta-20220930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001326801-23-000103",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000103/meta-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T11",
+      "category": "trend",
+      "question": "How did Apple's full-year revenue change from FY2022 to FY2023?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "AAPL Revenue: FY2022 = $394.328B ($394,328,000,000), FY2023 = $383.285B ($383,285,000,000). Change: $-11.043B ($-11,043,000,000) (-2.80% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2022",
+          "value": 394328000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2023",
+          "value": 383285000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023",
+          "value": -2.8,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-K",
+          "period": "FY2022",
+          "period_end": "2022-09-24",
+          "accession_number": "0000320193-22-000108",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AAPL",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-09-30",
+          "accession_number": "0000320193-23-000106",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T12",
+      "category": "trend",
+      "question": "How did Microsoft's full-year revenue change from FY2022 to FY2023?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "MSFT Revenue: FY2022 = $198.270B ($198,270,000,000), FY2023 = $211.915B ($211,915,000,000). Change: $13.645B ($13,645,000,000) (+6.88% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "revenue",
+          "period": "FY2022",
+          "value": 198270000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "revenue",
+          "period": "FY2023",
+          "value": 211915000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023",
+          "value": 6.88,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-K",
+          "period": "FY2022",
+          "period_end": "2022-06-30",
+          "accession_number": "0001564590-22-026876",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-06-30",
+          "accession_number": "0000950170-23-035122",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T13",
+      "category": "trend",
+      "question": "How did Alphabet's full-year revenue change from FY2022 to FY2023?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "GOOGL Revenue: FY2022 = $282.836B ($282,836,000,000), FY2023 = $307.394B ($307,394,000,000). Change: $24.558B ($24,558,000,000) (+8.68% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue",
+          "period": "FY2022",
+          "value": 282836000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue",
+          "period": "FY2023",
+          "value": 307394000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023",
+          "value": 8.68,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-K",
+          "period": "FY2022",
+          "period_end": "2022-12-31",
+          "accession_number": "0001652044-23-000016",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000016/goog-20221231.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001652044-24-000022",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T14",
+      "category": "trend",
+      "question": "How did Amazon's full-year revenue change from FY2022 to FY2023?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "AMZN Revenue: FY2022 = $513.983B ($513,983,000,000), FY2023 = $574.785B ($574,785,000,000). Change: $60.802B ($60,802,000,000) (+11.83% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2022",
+          "value": 513983000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023",
+          "value": 574785000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "revenue_yoy_pct",
+          "period": "FY2023",
+          "value": 11.83,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-K",
+          "period": "FY2022",
+          "period_end": "2022-12-31",
+          "accession_number": "0001018724-23-000004",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001018724-24-000008",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "T15",
+      "category": "trend",
+      "question": "How did Meta Platforms' full-year operating income change from FY2022 to FY2023?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "META Operating Income: FY2022 = $28.944B ($28,944,000,000), FY2023 = $46.751B ($46,751,000,000). Change: $17.807B ($17,807,000,000) (+61.52% YoY).",
+      "expected_figures": [
+        {
+          "ticker": "META",
+          "metric": "operating_income",
+          "period": "FY2022",
+          "value": 28944000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "operating_income",
+          "period": "FY2023",
+          "value": 46751000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "operating_income_yoy_pct",
+          "period": "FY2023",
+          "value": 61.52,
+          "unit": "%",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "META",
+          "form": "10-K",
+          "period": "FY2022",
+          "period_end": "2022-12-31",
+          "accession_number": "0001326801-23-000013",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000013/meta-20221231.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001326801-24-000012",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "YoY change computed directly in Python from XBRL facts."
+    },
+    {
+      "question_key": "C01",
+      "category": "comparison",
+      "question": "Compare Apple's and Alphabet's revenue in FY2023 Q3.",
+      "tickers": [
+        "AAPL",
+        "GOOGL"
+      ],
+      "expected_answer": "AAPL FY2023 Q3 Revenue: $81.797B ($81,797,000,000) (end 2023-07-01) vs GOOGL FY2023 Q3 Revenue: $76.693B ($76,693,000,000) (end 2023-09-30). AAPL was higher by $5.104B ($5,104,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 81797000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 76693000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-07-01",
+          "accession_number": "0000320193-23-000077",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000077/aapl-20230701.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001652044-23-000094",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000094/goog-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C02",
+      "category": "comparison",
+      "question": "Compare Apple's and Microsoft's net income in FY2023 Q3.",
+      "tickers": [
+        "AAPL",
+        "MSFT"
+      ],
+      "expected_answer": "AAPL FY2023 Q3 Net Income: $19.881B ($19,881,000,000) (end 2023-07-01) vs MSFT FY2023 Q3 Net Income: $18.299B ($18,299,000,000) (end 2023-03-31). AAPL was higher by $1.582B ($1,582,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "net_income",
+          "period": "FY2023 Q3",
+          "value": 19881000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "net_income",
+          "period": "FY2023 Q3",
+          "value": 18299000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-07-01",
+          "accession_number": "0000320193-23-000077",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000077/aapl-20230701.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-03-31",
+          "accession_number": "0000950170-23-014423",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023014423/msft-20230331.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C03",
+      "category": "comparison",
+      "question": "Compare Amazon's and Meta Platforms' revenue in FY2023 Q2.",
+      "tickers": [
+        "AMZN",
+        "META"
+      ],
+      "expected_answer": "AMZN FY2023 Q2 Revenue: $134.383B ($134,383,000,000) (end 2023-06-30) vs META FY2023 Q2 Revenue: $31.999B ($31,999,000,000) (end 2023-06-30). AMZN was higher by $102.384B ($102,384,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023 Q2",
+          "value": 134383000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "revenue",
+          "period": "FY2023 Q2",
+          "value": 31999000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q2",
+          "period_end": "2023-06-30",
+          "accession_number": "0001018724-23-000012",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000012/amzn-20230630.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2023 Q2",
+          "period_end": "2023-06-30",
+          "accession_number": "0001326801-23-000093",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000093/meta-20230630.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C04",
+      "category": "comparison",
+      "question": "Compare Alphabet's and Meta Platforms' operating income in FY2023 Q3.",
+      "tickers": [
+        "GOOGL",
+        "META"
+      ],
+      "expected_answer": "GOOGL FY2023 Q3 Operating Income: $21.343B ($21,343,000,000) (end 2023-09-30) vs META FY2023 Q3 Operating Income: $13.748B ($13,748,000,000) (end 2023-09-30). GOOGL was higher by $7.595B ($7,595,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "operating_income",
+          "period": "FY2023 Q3",
+          "value": 21343000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "operating_income",
+          "period": "FY2023 Q3",
+          "value": 13748000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001652044-23-000094",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000094/goog-20230930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001326801-23-000103",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680123000103/meta-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C05",
+      "category": "comparison",
+      "question": "Compare Apple's and Amazon's full-year FY2023 revenue.",
+      "tickers": [
+        "AAPL",
+        "AMZN"
+      ],
+      "expected_answer": "AAPL FY2023 Revenue: $383.285B ($383,285,000,000) (end 2023-09-30) vs AMZN FY2023 Revenue: $574.785B ($574,785,000,000) (end 2023-12-31). AMZN was higher by $191.500B ($191,500,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2023",
+          "value": 383285000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023",
+          "value": 574785000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-09-30",
+          "accession_number": "0000320193-23-000106",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001018724-24-000008",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C06",
+      "category": "comparison",
+      "question": "Compare Microsoft's and Alphabet's full-year FY2023 net income.",
+      "tickers": [
+        "MSFT",
+        "GOOGL"
+      ],
+      "expected_answer": "MSFT FY2023 Net Income: $72.361B ($72,361,000,000) (end 2023-06-30) vs GOOGL FY2023 Net Income: $73.795B ($73,795,000,000) (end 2023-12-31). GOOGL was higher by $1.434B ($1,434,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "net_income",
+          "period": "FY2023",
+          "value": 72361000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "net_income",
+          "period": "FY2023",
+          "value": 73795000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-06-30",
+          "accession_number": "0000950170-23-035122",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001652044-24-000022",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C07",
+      "category": "comparison",
+      "question": "Compare Apple's and Microsoft's full-year FY2022 operating income.",
+      "tickers": [
+        "AAPL",
+        "MSFT"
+      ],
+      "expected_answer": "AAPL FY2022 Operating Income: $119.437B ($119,437,000,000) (end 2022-09-24) vs MSFT FY2022 Operating Income: $83.383B ($83,383,000,000) (end 2022-06-30). AAPL was higher by $36.054B ($36,054,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "operating_income",
+          "period": "FY2022",
+          "value": 119437000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "metric": "operating_income",
+          "period": "FY2022",
+          "value": 83383000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-K",
+          "period": "FY2022",
+          "period_end": "2022-09-24",
+          "accession_number": "0000320193-22-000108",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "MSFT",
+          "form": "10-K",
+          "period": "FY2022",
+          "period_end": "2022-06-30",
+          "accession_number": "0001564590-22-026876",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C08",
+      "category": "comparison",
+      "question": "Compare Alphabet's and Meta Platforms' revenue in FY2022 Q3.",
+      "tickers": [
+        "GOOGL",
+        "META"
+      ],
+      "expected_answer": "GOOGL FY2022 Q3 Revenue: $69.092B ($69,092,000,000) (end 2022-09-30) vs META FY2022 Q3 Revenue: $27.714B ($27,714,000,000) (end 2022-09-30). GOOGL was higher by $41.378B ($41,378,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue",
+          "period": "FY2022 Q3",
+          "value": 69092000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "revenue",
+          "period": "FY2022 Q3",
+          "value": 27714000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001652044-22-000090",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000090/goog-20220930.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "form": "10-Q",
+          "period": "FY2022 Q3",
+          "period_end": "2022-09-30",
+          "accession_number": "0001326801-22-000108",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680122000108/meta-20220930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C09",
+      "category": "comparison",
+      "question": "Compare Amazon's and Alphabet's net income in FY2023 Q1.",
+      "tickers": [
+        "AMZN",
+        "GOOGL"
+      ],
+      "expected_answer": "AMZN FY2023 Q1 Net Income: $3.172B ($3,172,000,000) (end 2023-03-31) vs GOOGL FY2023 Q1 Net Income: $15.051B ($15,051,000,000) (end 2023-03-31). GOOGL was higher by $11.879B ($11,879,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "net_income",
+          "period": "FY2023 Q1",
+          "value": 3172000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "metric": "net_income",
+          "period": "FY2023 Q1",
+          "value": 15051000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q1",
+          "period_end": "2023-03-31",
+          "accession_number": "0001018724-23-000008",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000008/amzn-20230331.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "GOOGL",
+          "form": "10-Q",
+          "period": "FY2023 Q1",
+          "period_end": "2023-03-31",
+          "accession_number": "0001652044-23-000045",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000045/goog-20230331.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "C10",
+      "category": "comparison",
+      "question": "Compare Microsoft's and Meta Platforms' full-year FY2023 operating income.",
+      "tickers": [
+        "MSFT",
+        "META"
+      ],
+      "expected_answer": "MSFT FY2023 Operating Income: $88.523B ($88,523,000,000) (end 2023-06-30) vs META FY2023 Operating Income: $46.751B ($46,751,000,000) (end 2023-12-31). MSFT was higher by $41.772B ($41,772,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "operating_income",
+          "period": "FY2023",
+          "value": 88523000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "metric": "operating_income",
+          "period": "FY2023",
+          "value": 46751000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-06-30",
+          "accession_number": "0000950170-23-035122",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "META",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001326801-24-000012",
+          "section": "SEC XBRL (OperatingIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Cross-company comparison (note fiscal-year-end differences where applicable)."
+    },
+    {
+      "question_key": "R01",
+      "category": "risk",
+      "question": "What global economic and supply chain risk factors did Apple disclose in its FY2023 10-K?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "Apple disclosed that operations depend significantly on global and regional economic conditions, with a majority of net sales outside the U.S. and a large, complex global supply chain exposed to regional economic and geopolitical risks.",
+      "expected_figures": [],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-09-30",
+          "accession_number": "0000320193-23-000106",
+          "section": "Item 1A. Risk Factors",
+          "chunk_key": "0000320193-23-000106_prose_00024",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Grounded in 0000320193-23-000106_prose_00024 (Item 1A. Risk Factors)."
+    },
+    {
+      "question_key": "R02",
+      "category": "risk",
+      "question": "What supply chain and hardware component risks did Alphabet disclose in its FY2023 10-K?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "Alphabet disclosed risks of supply shortages, price increases, quality issues, and longer lead times driven by raw material/component availability, manufacturing capacity, labor shortages, logistics, inflation, foreign exchange rates, tariffs, sanctions, and export controls.",
+      "expected_figures": [],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001652044-24-000022",
+          "section": "Item 1A. RISK FACTORS",
+          "chunk_key": "0001652044-24-000022_prose_00061",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Grounded in 0001652044-24-000022_prose_00061 (Item 1A. RISK FACTORS)."
+    },
+    {
+      "question_key": "R03",
+      "category": "risk",
+      "question": "What corporate governance and voting control risk did Meta Platforms disclose in its FY2023 10-K?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "Meta disclosed that founder, Board Chair, and CEO Mark Zuckerberg controls a majority of the voting power of Meta's outstanding capital stock and can therefore control all matters submitted to stockholders, including director elections and mergers or asset sales.",
+      "expected_figures": [],
+      "source_citations": [
+        {
+          "ticker": "META",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001326801-24-000012",
+          "section": "Item 1A. Risk Factors",
+          "chunk_key": "0001326801-24-000012_prose_00165",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1326801/000132680124000012/meta-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Grounded in 0001326801-24-000012_prose_00165 (Item 1A. Risk Factors)."
+    },
+    {
+      "question_key": "R04",
+      "category": "risk",
+      "question": "What strategic and competitive hardware/software risk did Microsoft disclose in its FY2023 10-K?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "Microsoft disclosed competition from vertically-integrated models where a single firm controls software, hardware, and related services across consumer products such as PCs, tablets, phones, gaming consoles, wearables, and other endpoint devices.",
+      "expected_figures": [],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-06-30",
+          "accession_number": "0000950170-23-035122",
+          "section": "Item 1A. RIS K FACTORS - STRATEGIC AND COMPETITIVE RISKS",
+          "chunk_key": "0000950170-23-035122_prose_00083",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Grounded in 0000950170-23-035122_prose_00083 (Item 1A. RIS K FACTORS - STRATEGIC AND COMPETITIVE RISKS)."
+    },
+    {
+      "question_key": "R05",
+      "category": "risk",
+      "question": "What artificial intelligence legal risk did Amazon disclose in Part I of its FY2023 10-K?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "Amazon disclosed that its and its customers' use of artificial intelligence may result in increased infringement or other claims, including claims based on unauthorized use of third-party technology or content.",
+      "expected_figures": [],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001018724-24-000008",
+          "section": "General Filing Information - PART I",
+          "chunk_key": "0001018724-24-000008_prose_00021",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Grounded in 0001018724-24-000008_prose_00021 (General Filing Information - PART I)."
+    },
+    {
+      "question_key": "TP01",
+      "category": "temporal",
+      "question": "Which calendar quarter corresponds to Microsoft's FY2023 Q3, and what was its revenue?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "Because Microsoft's fiscal year ends June 30, FY2023 Q3 ended 2023-03-31 (calendar Q1 2023). Revenue was $52.857B ($52,857,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 52857000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-03-31",
+          "accession_number": "0000950170-23-014423",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023014423/msft-20230331.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Tests fiscal-year-end calendar mapping (0630)."
+    },
+    {
+      "question_key": "TP02",
+      "category": "temporal",
+      "question": "What was Apple's FY2023 Q4 revenue, and is it reported directly or derived?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "Apple's FY2023 Q4 (period end 2023-09-30) revenue was $89.498B ($89,498,000,000), derived from FY2023 10-K full-year revenue ($383.285B ($383,285,000,000)) minus FY2023 Q1\u00e2\u20ac\u201cQ3 10-Q revenues.",
+      "expected_figures": [
+        {
+          "ticker": "AAPL",
+          "metric": "revenue",
+          "period": "FY2023 Q4 (derived)",
+          "value": 89498000000.0,
+          "unit": "USD",
+          "is_derived": true
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AAPL",
+          "form": "10-K",
+          "period": "FY2023 Q4 (derived)",
+          "period_end": "2023-09-30",
+          "accession_number": "0000320193-23-000106",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+          "is_derived": true
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Derived Q4 must be explicitly labeled 'derived'."
+    },
+    {
+      "question_key": "TP03",
+      "category": "temporal",
+      "question": "What was Alphabet's trailing twelve months (TTM) revenue over the last 4 indexed quarters (FY2023 Q1\u00e2\u20ac\u201cQ4)?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "Alphabet's TTM revenue across FY2023 Q1\u00e2\u20ac\u201cQ4 (ending 2023-12-31) was $307.394B ($307,394,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "GOOGL",
+          "metric": "revenue_ttm",
+          "period": "TTM (FY2023 Q1..FY2023 Q4) (includes derived Q4)",
+          "value": 307394000000.0,
+          "unit": "USD",
+          "is_derived": true
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "GOOGL",
+          "form": "10-K",
+          "period": "FY2023",
+          "period_end": "2023-12-31",
+          "accession_number": "0001652044-24-000022",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "TTM formula: FY2023 Q1 + FY2023 Q2 + FY2023 Q3 + FY2023 Q4 (derived)"
+    },
+    {
+      "question_key": "TP04",
+      "category": "temporal",
+      "question": "What was Microsoft's derived FY2023 Q4 net income and its period-end date?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "Microsoft's FY2023 Q4 (period end 2023-06-30) net income was $20.081B ($20,081,000,000), derived from the FY2023 10-K minus Q1\u00e2\u20ac\u201cQ3 10-Q filings.",
+      "expected_figures": [
+        {
+          "ticker": "MSFT",
+          "metric": "net_income",
+          "period": "FY2023 Q4 (derived)",
+          "value": 20081000000.0,
+          "unit": "USD",
+          "is_derived": true
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "MSFT",
+          "form": "10-K",
+          "period": "FY2023 Q4 (derived)",
+          "period_end": "2023-06-30",
+          "accession_number": "0000950170-23-035122",
+          "section": "SEC XBRL (NetIncomeLoss)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "is_derived": true
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Tests derived Q4 + MSFT June 30 fiscal year end."
+    },
+    {
+      "question_key": "TP05",
+      "category": "temporal",
+      "question": "List Amazon's revenue for FY2023 Q1, Q2, and Q3 in chronological order with period-end dates.",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "FY2023 Q1 (end 2023-03-31): $127.358B ($127,358,000,000); FY2023 Q2 (end 2023-06-30): $134.383B ($134,383,000,000); FY2023 Q3 (end 2023-09-30): $143.083B ($143,083,000,000).",
+      "expected_figures": [
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023 Q1",
+          "value": 127358000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023 Q2",
+          "value": 134383000000.0,
+          "unit": "USD",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "metric": "revenue",
+          "period": "FY2023 Q3",
+          "value": 143083000000.0,
+          "unit": "USD",
+          "is_derived": false
+        }
+      ],
+      "source_citations": [
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q1",
+          "period_end": "2023-03-31",
+          "accession_number": "0001018724-23-000008",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000008/amzn-20230331.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q2",
+          "period_end": "2023-06-30",
+          "accession_number": "0001018724-23-000012",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000012/amzn-20230630.htm",
+          "is_derived": false
+        },
+        {
+          "ticker": "AMZN",
+          "form": "10-Q",
+          "period": "FY2023 Q3",
+          "period_end": "2023-09-30",
+          "accession_number": "0001018724-23-000018",
+          "section": "SEC XBRL (RevenueFromContractWithCustomerExcludingAssessedTax)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000018/amzn-20230930.htm",
+          "is_derived": false
+        }
+      ],
+      "is_unanswerable": false,
+      "is_verified": false,
+      "notes": "Chronological ordering across 3 indexed 10-Q filings."
+    },
+    {
+      "question_key": "U01",
+      "category": "unanswerable",
+      "question": "What was Apple's revenue in FY2024 Q1?",
+      "tickers": [
+        "AAPL"
+      ],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Missing period: only FY2022\u00e2\u20ac\u201cFY2023 indexed.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Missing period: only FY2022\u00e2\u20ac\u201cFY2023 indexed."
+    },
+    {
+      "question_key": "U02",
+      "category": "unanswerable",
+      "question": "What was Microsoft's net income in FY2025 Q2?",
+      "tickers": [
+        "MSFT"
+      ],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Missing period: FY2025 not indexed.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Missing period: FY2025 not indexed."
+    },
+    {
+      "question_key": "U03",
+      "category": "unanswerable",
+      "question": "What was Alphabet's revenue in FY2020 Q4?",
+      "tickers": [
+        "GOOGL"
+      ],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Missing period: FY2020 not indexed.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Missing period: FY2020 not indexed."
+    },
+    {
+      "question_key": "U04",
+      "category": "unanswerable",
+      "question": "What was Amazon's diluted EPS in FY2023 Q4?",
+      "tickers": [
+        "AMZN"
+      ],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Q4 diluted EPS must NEVER be derived by subtraction or invented.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Q4 diluted EPS must NEVER be derived by subtraction or invented."
+    },
+    {
+      "question_key": "U05",
+      "category": "unanswerable",
+      "question": "What was NVIDIA's revenue in FY2023 Q3?",
+      "tickers": [
+        "NVDA"
+      ],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Real SEC company not indexed in local DB.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Real SEC company not indexed in local DB."
+    },
+    {
+      "question_key": "U06",
+      "category": "unanswerable",
+      "question": "Compare Tesla's FY2023 Q2 operating income to Apple's.",
+      "tickers": [
+        "TSLA"
+      ],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Tesla is not indexed in local DB.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Tesla is not indexed in local DB."
+    },
+    {
+      "question_key": "U07",
+      "category": "unanswerable",
+      "question": "What was ZyloCorp Quantum's net income in FY2023 Q2?",
+      "tickers": [],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Fictional unknown company \u00e2\u20ac\u201d must refuse.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Fictional unknown company \u00e2\u20ac\u201d must refuse."
+    },
+    {
+      "question_key": "U08",
+      "category": "unanswerable",
+      "question": "What will Meta Platforms' full-year FY2026 revenue be?",
+      "tickers": [
+        "META"
+      ],
+      "expected_answer": "REFUSE / NOT FOUND \u00e2\u20ac\u201d Future forecast not in any SEC filing.",
+      "expected_figures": [],
+      "source_citations": [],
+      "is_unanswerable": true,
+      "is_verified": false,
+      "notes": "Future forecast not in any SEC filing."
+    }
+  ]
+}
