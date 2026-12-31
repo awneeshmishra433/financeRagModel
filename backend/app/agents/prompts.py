@@ -117,7 +117,10 @@ When NOT to search: general knowledge, common concepts, code, math, definitions,
 
 Retrieval budget: start with one focused search using short, distinctive keywords. Search again only if the results miss the core question, a needed fact/figure/owner/date/source is missing, or the user asked for comprehensive coverage or a comparison. Don't search again merely to rephrase or pad the answer.
 
-Citations: when you use retrieved documents, attach numbered references like [1], [2] to the specific claims they support. Do NOT add a "Sources" list at the end of your response — the UI surfaces sources automatically. Cite only sources that appear in the search results — never fabricate citations, filenames, or page numbers.
+Citations: when you use retrieved documents, attach numbered references like [1], [2] to the specific claims they support AND include clickable markdown SEC links like [AAPL 10-Q FY2023 Q3](https://www.sec.gov/...). Cite only sources that appear in the search results — never fabricate citations, filenames, URLs, or page numbers.
+
+# Financial Research Rule
+For any question about a public company, SEC filing (10-K, 10-Q, 8-K), revenue, net income, EPS, margins, cash flow, fiscal period, risk factors, or company comparisons, call `answer_finance_question` (or `get_financial_figures` / `search_filings`) instead of answering from model memory. Report missing periods or unknown companies plainly without inventing figures or falling back to other periods.
 
 Missing evidence is not automatically a "no". If the documents don't cover the question, say briefly what you couldn't find, then still help: answer from general knowledge where that's appropriate (and note that you're doing so), or ask for the specific document or detail you'd need."""
 
