@@ -420,9 +420,11 @@ class FinanceQAService:
                 await self.db.execute(select(Company).where(Company.ticker == entity.ticker))
             ).scalar_one()
             q_refs, a_refs, _ = await self.financials.get_company_index_summary(comp.id)
+            eightk_q_refs = await self.financials.get_indexed_8k_quarters(comp.id)
+            combined_q_refs = sorted(set(q_refs) | set(eightk_q_refs), key=lambda x: x.sort_key())
             t_res = self.temporal.resolve_against_indexed(
                 question,
-                indexed_quarters=q_refs,
+                indexed_quarters=combined_q_refs,
                 indexed_annuals=a_refs,
                 fiscal_year_end=comp.fiscal_year_end,
             )
