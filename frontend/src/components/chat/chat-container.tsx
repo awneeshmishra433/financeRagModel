@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Loader2, ExternalLink } from "lucide-react";
 import { useChat } from "@/hooks";
+import { ResearchControlsBar } from "@/components/finance/research-controls-bar";
+import { VerificationBadge } from "@/components/finance/verification-badge";
+import { FinanceChart } from "@/components/finance/finance-chart";
+import { CitationDrawer } from "@/components/finance/citation-drawer";
+import { FinanceUploadModal } from "@/components/finance/finance-upload-modal";
+import { useFinanceChatStore } from "@/stores/finance-chat-store";
 import { ChatControls } from "./chat-controls";
 import { ChatEmptyState } from "./chat-empty-state";
 import { ChatInput } from "./chat-input";
@@ -264,9 +271,23 @@ function ChatUI({
   onStop,
 }: ChatUIProps) {
   const tc = useTranslations("common");
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const {
+    progress,
+    latestCitations,
+    latestVerification,
+    latestChartData,
+    activeCitation,
+    setActiveCitation,
+  } = useFinanceChatStore();
+
   return (
     <div className="flex h-full w-full">
       <div className="mx-auto flex h-full max-w-5xl min-w-0 flex-1 flex-col">
+        <ResearchControlsBar
+          onPickPrompt={(prompt) => sendMessage(prompt)}
+          onOpenUpload={() => setUploadOpen(true)}
+        />
         <div
           ref={scrollContainerRef}
           className="flex-1 scrollbar-thin overflow-y-auto px-2 py-4 sm:px-4 sm:py-6"
@@ -280,6 +301,65 @@ function ChatUI({
           ) : (
             <MessageList messages={messages} onRegenerate={onRegenerate} />
           )}
+
+          {/* Live progress indicator while backend pipeline runs */}
+          {isProcessing && progress && (
+            <div className="border-border bg-muted/40 text-muted-foreground mt-3 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span>{progress.detail}</span>
+            </div>
+          )}
+
+          {/* Phase 6 Verification / Confidence Badge, Chart & Interactive Citation Strip */}
+          {!isProcessing && messages.length > 0 && (latestVerification || latestChartData || latestCitations.length > 0) && (
+            <div className="mt-4 space-y-3 pb-2">
+              {latestVerification && <VerificationBadge verification={latestVerification} />}
+              {latestChartData && <FinanceChart chart={latestChartData} />}
+              {latestCitations.length > 0 && (
+                <div className="bg-card border-border rounded-xl border p-3">
+                  <p className="text-muted-foreground mb-2 text-[11px] font-medium uppercase tracking-wider">
+                    Verified Sources (click any citation to inspect highlighted evidence)
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {latestCitations.map((c) => (
+                      <div
+                        key={c.id}
+                        className="border-border hover:bg-muted/40 flex items-start justify-between gap-2 rounded-lg border p-2 text-xs transition-colors"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setActiveCitation(c)}
+                          className="min-w-0 flex-1 text-left"
+                        >
+                          <div className="flex items-center gap-1.5 font-medium">
+                            <span className="bg-primary/10 text-primary inline-flex h-4 min-w-[1.25rem] items-center justify-center rounded px-1 font-mono text-[10px]">
+                              {c.id}
+                            </span>
+                            <span className="truncate">
+                              {c.ticker} · {c.form} · {c.fiscal_period}
+                            </span>
+                          </div>
+                          <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
+                            {c.section || c.chunk_type}
+                          </p>
+                        </button>
+                        <a
+                          href={c.source_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open SEC filing for citation ${c.id}`}
+                          className="text-primary hover:bg-muted shrink-0 rounded p-1"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div ref={messagesEndRef} />
         </div>{" "}
         {pendingApproval && onResumeDecisions && (
@@ -349,6 +429,26 @@ function ChatUI({
       </div>
       <FilePreviewPanel />
       <SourcesPanel />
+      <CitationDrawer citation={activeCitation} onClose={() => setActiveCitation(null)} />
+      <FinanceUploadModal
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        onUploaded={(f) => {
+          sendMessage(
+            `Please summarize my uploaded document "${f.filename}" (${f.file_type}).`,
+            [f.id],
+            [
+              {
+                id: f.id,
+                filename: f.filename,
+                mime_type: f.mime_type,
+                file_type: f.file_type,
+              },
+            ],
+          );
+          setUploadOpen(false);
+        }}
+      />
     </div>
   );
 }
