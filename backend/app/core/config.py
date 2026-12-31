@@ -133,19 +133,24 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS: int = 100
     RATE_LIMIT_PERIOD: int = 60  # seconds
     GOOGLE_API_KEY: str = ""
-    AI_MODEL: str = "gemini-3.5-flash"
-    AI_FALLBACK_MODEL: str = "gemini-2.5-flash"
+    AI_MODEL: str = "gemini-3.5-flash-lite"
+    AI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
+    # Explicit fallback order for interactive chat (stays on 500 RPD Flash-Lite pools before 20 RPD Flash).
+    AI_FALLBACK_MODELS: list[str] = [
+        "gemini-3.1-flash-lite",
+        "gemini-2.5-flash",
+    ]
     GEMINI_TIMEOUT_MS: int = 45000
     FAITHFULNESS_THRESHOLD: float = 0.65
     AI_TEMPERATURE: float = 0.7
     AI_THINKING_ENABLED: bool = False
     AI_THINKING_EFFORT: str = "medium"  # "low", "medium", "high"
     AI_AVAILABLE_MODELS: list[str] = [
-        "gemini-3.5-flash",
-        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
         "gemini-2.5-flash",
+        "gemini-3.5-flash",
         "gemini-2.5-pro",
-        "gemini-2.0-flash",
     ]
     AI_FRAMEWORK: str = "pydantic_ai"
     LLM_PROVIDER: str = "google"
