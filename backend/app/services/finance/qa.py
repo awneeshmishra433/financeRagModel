@@ -132,11 +132,15 @@ def _synthesize_with_gemini(
     client_factory: Any | None = None,
     fixed_model: str | None = None,
     allow_fallback: bool = True,
+    before_attempt: Any | None = None,
 ) -> tuple[str, str | None, str]:
     """Call Gemini with timeout, 1 brief retry on transient error, and optional fallback model.
 
     When ``fixed_model`` is given and ``allow_fallback=False``, strictly stays on
     ``fixed_model`` with NO silent switching (for reproducible Phase 8 benchmarks).
+    When provided, ``before_attempt(model_name, attempt_index)`` is called before
+    EVERY HTTP attempt (including retries) so rate limits and retry budgets count
+    every request accurately.
     Returns ``(answer_text, friendly_error_or_None, model_used)``.
     """
     primary = fixed_model or settings.AI_MODEL
@@ -161,11 +165,15 @@ def _synthesize_with_gemini(
         f"QUESTION: {question}\n"
     )
 
-    fallback = settings.AI_FALLBACK_MODEL if allow_fallback else ""
-    # Attempt sequence: primary -> brief retry of primary (on transient error) -> optional fallback model.
+    # Attempt sequence: primary -> brief retry of primary (on transient error) -> explicit fallback chain.
     attempts: list[tuple[str, float]] = [(primary, 0.0), (primary, 1.5)]
-    if fallback and fallback != primary:
-        attempts.append((fallback, 0.0))
+    if allow_fallback:
+        fallback_order = list(getattr(settings, "AI_FALLBACK_MODELS", []) or [])
+        if settings.AI_FALLBACK_MODEL and settings.AI_FALLBACK_MODEL not in fallback_order:
+            fallback_order.insert(0, settings.AI_FALLBACK_MODEL)
+        for fb in fallback_order:
+            if fb and fb != primary:
+                attempts.append((fb, 0.0))
 
     last_friendly = ""
     tried_fallback = False
@@ -175,6 +183,8 @@ def _synthesize_with_gemini(
             tried_fallback = True
         if backoff_s > 0:
             time.sleep(backoff_s)
+        if before_attempt is not None:
+            before_attempt(model_name, idx)
         try:
             if client_factory is not None:
                 client = client_factory(model_name)
@@ -303,6 +313,7 @@ class FinanceQAService:
         fixed_model: str | None = None,
         judge_model: str | None = None,
         allow_fallback: bool = True,
+        before_attempt: Any | None = None,
     ) -> None:
         self.db = db
         self.resolver = DynamicEntityResolver(db)
@@ -315,6 +326,7 @@ class FinanceQAService:
         self.fixed_model = fixed_model
         self.judge_model = judge_model
         self.allow_fallback = allow_fallback
+        self.before_attempt = before_attempt
 
     async def answer_question(
         self,
@@ -529,6 +541,7 @@ class FinanceQAService:
                 notes,
                 fixed_model=self.fixed_model,
                 allow_fallback=self.allow_fallback,
+                before_attempt=self.before_attempt,
             )
             timings["gemini_synthesis_ms"] = round((time.perf_counter() - t_llm) * 1000, 1)
             if llm_error:
@@ -551,6 +564,7 @@ class FinanceQAService:
                 run_llm_judge=self.run_llm_judge,
                 judge_model=self.judge_model,
                 allow_judge_fallback=self.allow_fallback,
+                before_judge_attempt=self.before_attempt,
             )
             timings["verification_ms"] = verification["total_verification_ms"]
             timings["llm_judge_ms"] = verification["llm_judge"]["latency_ms"]
