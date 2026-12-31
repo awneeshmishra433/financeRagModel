@@ -19,6 +19,21 @@ from app.services.file_storage import (
 logger = logging.getLogger(__name__)
 
 
+_EXT_MIME_FALLBACK: dict[str, str] = {
+    "pdf": "application/pdf",
+    "txt": "text/plain",
+    "md": "text/markdown",
+    "csv": "text/csv",
+    "json": "application/json",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "gif": "image/gif",
+    "webp": "image/webp",
+}
+
+
 class FileUploadService:
     """Service for file upload validation, parsing, and persistence."""
 
@@ -29,16 +44,31 @@ class FileUploadService:
         self.db = db
 
     @staticmethod
+    def resolve_mime_type(content_type: str | None, filename: str) -> str:
+        """Normalize MIME type and infer safely from extension when browsers send octet-stream."""
+        cleaned = (content_type or "").split(";", 1)[0].strip().lower()
+        if cleaned and cleaned != "application/octet-stream":
+            return cleaned
+        ext = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
+        return _EXT_MIME_FALLBACK.get(ext, cleaned or "application/octet-stream")
+
+    @staticmethod
     def validate_upload(content_type: str | None, size: int) -> tuple[bool, str | None]:
         """Validate file type and size.
 
         Returns:
             Tuple of (is_valid, error_message).
         """
-        if content_type not in ALLOWED_MIME_TYPES:
-            return False, f"File type '{content_type}' is not supported."
+        cleaned = (content_type or "").split(";", 1)[0].strip().lower()
+        if cleaned not in ALLOWED_MIME_TYPES:
+            return (
+                False,
+                f"File type '{cleaned or 'unknown'}' is not supported. Allowed: PDF, DOCX, TXT, MD, CSV, JSON, PNG, JPG, GIF, WEBP.",
+            )
         if size > MAX_UPLOAD_SIZE:
             return False, f"File too large. Maximum size is {MAX_UPLOAD_SIZE // (1024 * 1024)}MB."
+        if size == 0:
+            return False, "File is empty."
         return True, None
 
     @staticmethod
@@ -153,12 +183,13 @@ class FileUploadService:
         Raises:
             BadRequestError: If file type or size is invalid.
         """
-        is_valid, error = self.validate_upload(content_type, len(file_data))
+        resolved_mime = self.resolve_mime_type(content_type, filename)
+        is_valid, error = self.validate_upload(resolved_mime, len(file_data))
         if not is_valid:
             raise BadRequestError(message=error or "Invalid file")
 
-        file_type = self.classify_file(content_type or "", filename)
-        parsed_content = await self.parse_content(file_data, file_type, content_type or "")
+        file_type = self.classify_file(resolved_mime, filename)
+        parsed_content = await self.parse_content(file_data, file_type, resolved_mime)
 
         storage = get_file_storage()
         storage_path = await storage.save(str(user_id), filename, file_data)
@@ -166,7 +197,7 @@ class FileUploadService:
         return await self.create_chat_file(
             user_id=user_id,
             filename=filename,
-            mime_type=content_type or "application/octet-stream",
+            mime_type=resolved_mime,
             size=len(file_data),
             storage_path=storage_path,
             file_type=file_type,
