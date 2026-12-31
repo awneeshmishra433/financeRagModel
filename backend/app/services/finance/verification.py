@@ -658,6 +658,7 @@ def judge_faithfulness_with_model(
     *,
     fixed_model: str | None = None,
     allow_fallback: bool = True,
+    before_attempt: Any | None = None,
 ) -> tuple[float | None, list[str], str | None, str]:
     """Use Gemini as a faithfulness judge (0.0-1.0), returning ``(score, unsupported, err, model_used)``.
 
@@ -682,11 +683,18 @@ def judge_faithfulness_with_model(
         f"ASSISTANT ANSWER:\n{answer}\n"
     )
     models_to_try = [primary]
-    if allow_fallback and settings.AI_FALLBACK_MODEL and primary != settings.AI_FALLBACK_MODEL:
-        models_to_try.append(settings.AI_FALLBACK_MODEL)
+    if allow_fallback:
+        fallback_order = list(getattr(settings, "AI_FALLBACK_MODELS", []) or [])
+        if settings.AI_FALLBACK_MODEL and settings.AI_FALLBACK_MODEL not in fallback_order:
+            fallback_order.insert(0, settings.AI_FALLBACK_MODEL)
+        for fb in fallback_order:
+            if fb and fb != primary:
+                models_to_try.append(fb)
 
     last_err: str | None = None
-    for model_name in models_to_try:
+    for idx, model_name in enumerate(models_to_try):
+        if before_attempt is not None:
+            before_attempt(model_name, idx)
         try:
             client = genai.Client(
                 api_key=settings.GOOGLE_API_KEY,
@@ -737,6 +745,7 @@ def verify_answer(
     threshold: float | None = None,
     judge_model: str | None = None,
     allow_judge_fallback: bool = True,
+    before_judge_attempt: Any | None = None,
 ) -> dict[str, Any]:
     """Run all Phase 6 checks and decide whether to pass, warn, or refuse (<0.65)."""
     t0 = time.perf_counter()
@@ -766,6 +775,7 @@ def verify_answer(
                 evidence_text,
                 fixed_model=judge_model,
                 allow_fallback=allow_judge_fallback,
+                before_attempt=before_judge_attempt,
             )
     else:
         judge_model_used = None
