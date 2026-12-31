@@ -38,13 +38,18 @@ dependencies = [
     "fastapi-pagination>=0.12.31,<0.15.16",
     "pydantic-ai-slim[google,duckduckgo,web-fetch]>=2.0.0",
     # Vector store
-    # pgvector uses existing asyncpg + sqlalchemy (no extra dep needed)
+    "pgvector>=0.3.6",
+    # Local embeddings (CPU-only PyTorch via explicit index below)
+    "torch>=2.5.0",
+    "sentence-transformers>=3.0.0",
     # Text splitting
     "langchain-text-splitters>=0.4.0",
     # BM25 for hybrid search
     "rank-bm25>=0.2.2",
     "google-genai>=1.0.0",
     "pymupdf>=1.25.0",
+    "pdfplumber>=0.11.0",
+    "pytesseract>=0.3.13",
     "pillow>=10.0.0",
     "python-docx>=1.1.0",
     "click>=8.1.0",
@@ -200,6 +205,14 @@ exclude_lines = [
     "raise NotImplementedError",
     "\\.\\.\\.",
 ]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.fastapi-fullstack]
 generator_version = "0.2.24"
