@@ -74,28 +74,54 @@ class FileUploadService:
 
     @staticmethod
     def _parse_pdf_content(data: bytes) -> str | None:
-        """Extract text from PDF using PyMuPDF."""
+        """Extract text & tables from PDF using PyMuPDF, with unverified OCR fallback for scans."""
         try:
             import pymupdf
 
             doc: Any = pymupdf.open(stream=data, filetype="pdf")  # type: ignore[no-untyped-call,unused-ignore]
-            texts = []
-            for page in doc:
+            texts: list[str] = []
+            for page_idx, page in enumerate(doc):
+                page_text_parts: list[str] = []
                 blocks = page.get_text("blocks")
                 for b in blocks:
                     if b[6] == 0:
                         text = b[4].strip()
                         if text:
-                            texts.append(text)
+                            page_text_parts.append(text)
                 try:
                     tables = page.find_tables()
                     if tables and tables.tables:
                         for table in tables.tables:
-                            df = table.to_pandas()
-                            if not df.empty:
-                                texts.append(df.to_markdown(index=False))
+                            rows = table.extract() or []
+                            cleaned = [
+                                [str(c).replace("\n", " ").strip() if c is not None else "" for c in row]
+                                for row in rows
+                            ]
+                            cleaned = [r for r in cleaned if any(r)]
+                            if len(cleaned) >= 2:
+                                header = " | ".join(cleaned[0])
+                                sep = " | ".join("---" for _ in cleaned[0])
+                                body = "\n".join(" | ".join(r) for r in cleaned[1:])
+                                page_text_parts.append(f"| {header} |\n| {sep} |\n" + "\n".join(f"| {ln} |" for ln in body.splitlines()))
                 except Exception:
                     pass
+
+                # If no embedded text exists on this page, run pytesseract OCR and label unverified.
+                if not page_text_parts:
+                    try:
+                        from app.services.finance.pdf_parser import ocr_image_bytes
+
+                        pix = page.get_pixmap(dpi=250)
+                        ocr_txt = ocr_image_bytes(pix.tobytes("png"))
+                        if ocr_txt:
+                            page_text_parts.append(
+                                f"[UNVERIFIED OCR — Page {page_idx + 1}, never use for SEC headline figures]\n{ocr_txt}"
+                            )
+                    except Exception as ocr_exc:
+                        logger.warning("PDF OCR skipped on page %d: %s", page_idx + 1, ocr_exc)
+
+                if page_text_parts:
+                    texts.append("\n\n".join(page_text_parts))
             doc.close()
             return "\n\n".join(texts) if texts else None
         except Exception as e:
