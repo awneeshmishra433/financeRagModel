@@ -35,6 +35,8 @@ from app.services.agent import (
     send_event,
 )
 from app.services.file_storage import get_file_storage
+from app.services.finance.qa import FinanceQAService, format_friendly_llm_error
+from app.services.finance.query_understanding import is_financial_research_question
 
 logger = logging.getLogger(__name__)
 
@@ -177,6 +179,12 @@ class AgentSession:
 
         await send_event(self.websocket, "user_prompt", {"content": user_message})
 
+        # Phase 6 chat fix: deterministically route financial questions through our
+        # grounded SEC retrieval + XBRL + Phase 6 verification pipeline (never model memory).
+        if not file_ids and is_financial_research_question(user_message):
+            await self._handle_finance_turn(user_message)
+            return
+
         try:
             assistant = get_agent(
                 model_name=data.get("model"),
@@ -229,7 +237,97 @@ class AgentSession:
             raise
         except Exception as e:
             logger.exception("Error processing agent request")
-            await send_event(self.websocket, "error", {"message": str(e)})
+            await send_event(self.websocket, "error", {"message": format_friendly_llm_error(e)})
+
+    async def _handle_finance_turn(self, user_message: str) -> None:
+        """Execute a financial chat turn through FinanceQAService + Phase 6 verification."""
+        try:
+            await send_event(
+                self.websocket,
+                "tool_call",
+                {
+                    "tool_call_id": "finance_pipeline",
+                    "tool_name": "answer_finance_question",
+                    "args": {"question": user_message},
+                },
+            )
+            async with get_db_context() as db:
+                result = await FinanceQAService(
+                    db,
+                    use_reranker=True,
+                    synthesize=True,
+                    run_verification=True,
+                    run_llm_judge=True,
+                ).answer_question(user_message)
+
+            answer_text = result["answer"]
+            ver = result.get("verification")
+            if ver is not None:
+                badge = f"\n\n---\n*Verification: **{ver['status']}** (faithfulness score: {ver['faithfulness_score']:.2f}, threshold: {ver['threshold']:.2f})*"
+                answer_text = answer_text + badge
+
+            await send_event(
+                self.websocket,
+                "tool_result",
+                {
+                    "tool_call_id": "finance_pipeline",
+                    "content": (
+                        f"intent={result['intent']}, figures={len(result['figures'])}, "
+                        f"citations={len(result['citations'])}, missing={result['missing_periods']}"
+                    ),
+                },
+            )
+            if ver is not None:
+                await send_event(self.websocket, "verification", ver)
+            await send_event(
+                self.websocket,
+                "part_start",
+                {"index": 0, "part_type": "TextPart"},
+            )
+            await send_event(
+                self.websocket,
+                "text_delta",
+                {"index": 0, "content": answer_text},
+            )
+            await send_event(self.websocket, "final_result", {"output": answer_text})
+
+            self.conversation_history.append({"role": "user", "content": user_message})
+            self.conversation_history.append({"role": "assistant", "content": answer_text})
+
+            assistant_msg_id: str | None = None
+            if self.current_conversation_id:
+                assistant_msg_id = await persist_assistant_turn(
+                    self.current_conversation_id,
+                    answer_text,
+                    result.get("model"),
+                    [
+                        {
+                            "tool_call_id": "finance_pipeline",
+                            "tool_name": "answer_finance_question",
+                            "args": {"question": user_message},
+                            "result": f"citations={len(result['citations'])}, figures={len(result['figures'])}",
+                        }
+                    ],
+                )
+            if assistant_msg_id:
+                await send_event(
+                    self.websocket,
+                    "message_saved",
+                    {
+                        "message_id": assistant_msg_id,
+                        "conversation_id": self.current_conversation_id,
+                    },
+                )
+            await send_event(
+                self.websocket,
+                "complete",
+                {"conversation_id": self.current_conversation_id},
+            )
+        except WebSocketDisconnect:
+            raise
+        except Exception as e:
+            logger.exception("Error processing finance chat request")
+            await send_event(self.websocket, "error", {"message": format_friendly_llm_error(e)})
 
     async def _ask_user(self, questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Pause the run: ask the client questions and block until they answer.
