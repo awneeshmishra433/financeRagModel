@@ -425,3 +425,36 @@ async def test_run_evaluation_refuses_unverified_and_resumes_with_cache(tmp_path
     )
     assert sq.paused_on_quota is True
     assert sq.status == "paused_quota"
+
+
+def test_chunker_does_not_append_million_to_per_share_or_na_values() -> None:
+    from app.services.finance.chunker import FilingChunker
+    from app.services.finance.html_parser import ParsedTable, ParsedTableRow
+
+    chunker = FilingChunker(max_wordpieces=256, token_counter=lambda s: len(s.split()))
+    table = ParsedTable(
+        table_index=0,
+        section="Financial Information",
+        title="Consolidated Statements of Operations",
+        unit_note="(in millions, except per share data)",
+        column_headers=["Q4 2023", "Y/Y % Change"],
+        rows=[
+            ParsedTableRow(label="Total net sales", values=["119,575", "2%"]),
+            ParsedTableRow(label="Diluted earnings per share", values=["$1.00", "N/A"]),
+            ParsedTableRow(label="Net income per diluted share", values=["$(0.27)", "-"]),
+            ParsedTableRow(label="Weighted-average shares used", values=["10,356", "—"]),
+        ],
+    )
+    text_lines: list[str] = []
+    for row in table.rows:
+        text_lines.extend(chunker._format_row_lines(table, row))
+    joined = "\n".join(text_lines)
+
+    assert "Q4 2023: $119,575 million" in joined
+    assert "Y/Y % Change: 2%" in joined
+    assert "Q4 2023: $1.00\n" in joined
+    assert "$1.00 million" not in joined
+    assert "$(0.27) million" not in joined
+    assert "$N/A million" not in joined
+    assert "Y/Y % Change: N/A" in joined
+    assert "10,356 million" not in joined
