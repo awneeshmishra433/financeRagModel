@@ -1,11 +1,26 @@
-from abc import ABC, abstractmethod
+"""Embedding providers for RAG.
 
-from google import genai
-from google.genai import types as genai_types
+Uses local ``sentence-transformers`` (``all-MiniLM-L6-v2``, 384 dimensions)
+with a process-wide cached model instance so embeddings never require an
+external API key or incur per-token costs.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from app.core.config import settings as app_settings
 from app.services.rag.config import RAGSettings
 from app.services.rag.models import Document
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
+
+logger = logging.getLogger(__name__)
 
 
 def _chunk_texts(document: Document) -> list[str]:
@@ -29,48 +44,88 @@ class BaseEmbeddingProvider(ABC):
         pass
 
 
-class GeminiEmbeddingProvider(BaseEmbeddingProvider):
-    """Multimodal: text, images, and documents share the same embedding space."""
+class LocalSentenceTransformerProvider(BaseEmbeddingProvider):
+    """Local sentence-transformers embedding provider (default: all-MiniLM-L6-v2, 384 dims)."""
 
-    def __init__(self, model: str, api_key: str = "") -> None:
-        self.model = model
-        self.client = genai.Client(api_key=api_key) if api_key else genai.Client()
+    _models: dict[str, SentenceTransformer] = {}
+    _lock = threading.Lock()
+
+    def __init__(
+        self,
+        model: str = "all-MiniLM-L6-v2",
+        cache_dir: Path | None = None,
+        batch_size: int = 32,
+    ) -> None:
+        self.model_name = model
+        self.cache_dir = Path(cache_dir) if cache_dir is not None else app_settings.MODELS_CACHE_DIR
+        self.batch_size = batch_size
+
+    def _get_model(self) -> SentenceTransformer:
+        cached = self._models.get(self.model_name)
+        if cached is not None:
+            return cached
+
+        with self._lock:
+            cached = self._models.get(self.model_name)
+            if cached is not None:
+                return cached
+
+            from sentence_transformers import SentenceTransformer
+
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            logger.info(
+                "Loading local embedding model '%s' (cache_dir=%s)...",
+                self.model_name,
+                self.cache_dir,
+            )
+            model = SentenceTransformer(
+                self.model_name,
+                cache_folder=str(self.cache_dir),
+            )
+            self._models[self.model_name] = model
+            dim = (
+                model.get_embedding_dimension()
+                if hasattr(model, "get_embedding_dimension")
+                else model.get_sentence_embedding_dimension()
+            )
+            logger.info(
+                "Local embedding model '%s' loaded (dim=%s).",
+                self.model_name,
+                dim,
+            )
+            return model
+
+    def _encode(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        model = self._get_model()
+        vectors = model.encode(
+            texts,
+            batch_size=self.batch_size,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )
+        return [row.astype("float32").tolist() for row in vectors]
 
     def embed_queries(self, texts: list[str]) -> list[list[float]]:
-        result = self.client.models.embed_content(
-            model=self.model,
-            contents=texts,
-        )
-        return [e.values for e in result.embeddings]
+        return self._encode(texts)
 
     def embed_document(self, document: Document) -> list[list[float]]:
-        contents = [chunk.chunk_content or "" for chunk in (document.chunked_pages or [])]
-        result = self.client.models.embed_content(
-            model=self.model,
-            contents=contents,
-        )
-        return [e.values for e in result.embeddings]
-
-    def embed_image(self, image_bytes: bytes, mime_type: str = "image/png") -> list[float]:
-        """Returns a vector in the same embedding space as text — enables cross-modal search."""
-        result = self.client.models.embed_content(
-            model=self.model,
-            contents=[
-                genai_types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
-            ],
-        )
-        return result.embeddings[0].values
+        return self._encode(_chunk_texts(document))
 
     def warmup(self) -> None:
-        pass
+        self._get_model()
 
 
 class EmbeddingService:
-    def __init__(self, settings: RAGSettings):
+    def __init__(self, settings: RAGSettings, provider: BaseEmbeddingProvider | None = None):
         config = settings.embeddings_config
+        self.model_name = config.model
         self.expected_dim = config.dim
-        self.provider = GeminiEmbeddingProvider(
-            model=config.model, api_key=app_settings.GOOGLE_API_KEY
+        self.provider: BaseEmbeddingProvider = provider or LocalSentenceTransformerProvider(
+            model=config.model,
+            cache_dir=app_settings.MODELS_CACHE_DIR,
         )
 
     def embed_query(self, query: str) -> list[float]:
