@@ -220,8 +220,12 @@ class AgentSession:
 
             primary_model = data.get("model") or _settings.AI_MODEL
             models_to_try = [primary_model]
-            if _settings.AI_FALLBACK_MODEL and primary_model != _settings.AI_FALLBACK_MODEL:
-                models_to_try.append(_settings.AI_FALLBACK_MODEL)
+            fallback_order = list(getattr(_settings, "AI_FALLBACK_MODELS", []) or [])
+            if _settings.AI_FALLBACK_MODEL and _settings.AI_FALLBACK_MODEL not in fallback_order:
+                fallback_order.insert(0, _settings.AI_FALLBACK_MODEL)
+            for fb in fallback_order:
+                if fb and fb not in models_to_try:
+                    models_to_try.append(fb)
 
             model_history = build_message_history(self.conversation_history)
             user_input = await self._build_multimodal_input(user_message, file_ids)
