@@ -61,6 +61,15 @@ def _get_cross_encoder(model_name: str = DEFAULT_CROSS_ENCODER_MODEL) -> Any | N
         return None
 
 
+def warm_cross_encoder(model_name: str = DEFAULT_CROSS_ENCODER_MODEL) -> bool:
+    """Preload and run a tiny dummy predict so CPU kernels are warm at startup."""
+    model = _get_cross_encoder(model_name)
+    if model is None:
+        return False
+    model.predict([("revenue", "total revenue")])
+    return True
+
+
 @dataclass
 class RetrievedChunk:
     chunk_id: str
