@@ -1,22 +1,26 @@
-"""End-to-end grounded financial QA orchestrator (Phase 5).
+"""End-to-end grounded financial QA orchestrator (Phase 5 + Phase 6).
 
 Coordinates:
 1. Dynamic entity resolution (DB + SEC ``company_tickers.json``, no fixed map).
 2. Intent classification + temporal parsing validated strictly against ``filings``.
 3. Headline figures from ``xbrl_facts`` (plus derived Q4, TTM, margins, YoY growth in code).
 4. Separate ``prose`` and ``table`` hybrid retrieval (pgvector + Postgres FTS + RRF + CrossEncoder).
-5. Gemini synthesis with numbered citations ``[1]``, ``[2]`` (filing, period, section, URL).
-6. Honest fallback on Gemini errors — returns extracted XBRL & passages with an explicit error banner,
-   never fabricating an answer.
+5. Gemini synthesis with timeout, 1 brief retry, 1 fallback model, and clickable SEC links.
+6. Honest extracted-evidence fallback on Gemini failure (never raw JSON, never fabricated).
+7. Phase 6 hallucination verification (numeric grounding 1% + scale/currency/company/period,
+   calculation audit, source attribution, LLM judge, refuse below ``0.65`` faithfulness).
+8. Per-step latency instrumentation (``timings_ms``).
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any
 
 from google import genai
+from google.genai import types
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,8 +39,30 @@ from app.services.finance.query_understanding import (
     classify_intent,
 )
 from app.services.finance.retrieval import HybridFinanceRetriever, RetrievedChunk
+from app.services.finance.verification import build_refusal_message, verify_answer
 
 logger = logging.getLogger(__name__)
+
+
+def format_friendly_llm_error(exc: Exception, model_name: str = "") -> str:
+    """Convert raw provider/JSON errors into a clean human-readable message."""
+    raw = str(exc)
+    low = raw.lower()
+    if "503" in raw or "unavailable" in low or "high demand" in low:
+        return f"The AI service ({model_name or 'Gemini'}) is temporarily overloaded (503)."
+    if "429" in raw or "quota" in low or "rate" in low or "resource_exhausted" in low:
+        return f"The AI service ({model_name or 'Gemini'}) hit a temporary rate limit (429)."
+    if "timeout" in low or "deadline" in low:
+        return f"The AI service ({model_name or 'Gemini'}) timed out."
+    return f"The AI service ({model_name or 'Gemini'}) encountered a temporary error ({type(exc).__name__})."
+
+
+def _is_transient_gemini_error(exc: Exception) -> bool:
+    s = str(exc).lower()
+    return any(
+        tok in s
+        for tok in ("503", "429", "unavailable", "deadline", "timeout", "overloaded", "resource_exhausted")
+    )
 
 
 def _format_evidence_block(
@@ -98,10 +124,19 @@ def _format_evidence_block(
     return "\n".join(lines), citations
 
 
-def _synthesize_with_gemini(question: str, evidence_text: str, notes: list[str]) -> tuple[str, str | None]:
-    """Call Gemini strictly grounded in provided evidence; return ``(answer, error_message)``."""
-    if not settings.GOOGLE_API_KEY:
-        return "", "GOOGLE_API_KEY is not configured."
+def _synthesize_with_gemini(
+    question: str,
+    evidence_text: str,
+    notes: list[str],
+    *,
+    client_factory: Any | None = None,
+) -> tuple[str, str | None, str]:
+    """Call Gemini with timeout, 1 brief retry on 503/timeout, and 1 fallback model.
+
+    Returns ``(answer_text, friendly_error_or_None, model_used)``.
+    """
+    if not settings.GOOGLE_API_KEY and client_factory is None:
+        return "", "GOOGLE_API_KEY is not configured.", settings.AI_MODEL
 
     notes_block = "\n".join(f"- {n}" for n in notes) if notes else "None."
     prompt = (
@@ -109,8 +144,10 @@ def _synthesize_with_gemini(question: str, evidence_text: str, notes: list[str])
         "Answer the user's question using ONLY the verified evidence below.\n"
         "Strict rules:\n"
         "1. Use exact values from VERIFIED STRUCTURED FIGURES when present. Label derived Q4 values as 'derived'.\n"
-        "2. Cite every claim inline using [1], [2], etc. matching the evidence items.\n"
-        "3. State the filing form, fiscal period, period-end date, section, and SEC URL for cited sources.\n"
+        "2. Attach inline citations [1], [2], etc. AND clickable markdown SEC links like "
+        "[AAPL 10-Q FY2023 Q3](https://www.sec.gov/...) matching the exact URLs in EVIDENCE.\n"
+        "3. End with a short '### Sources' section listing each cited filing's form, fiscal period, "
+        "period-end date, section, and clickable SEC markdown link.\n"
         "4. Never invent, extrapolate, or substitute another period if a requested period is missing.\n"
         "5. Never use [UNVERIFIED OCR] text for headline financial figures.\n"
         "6. If evidence is insufficient, say 'not found' clearly.\n\n"
@@ -118,49 +155,80 @@ def _synthesize_with_gemini(question: str, evidence_text: str, notes: list[str])
         f"EVIDENCE:\n{evidence_text}\n\n"
         f"QUESTION: {question}\n"
     )
-    try:
-        client = genai.Client(api_key=settings.GOOGLE_API_KEY)
-        resp = client.models.generate_content(model=settings.AI_MODEL, contents=prompt)
-        text = (resp.text or "").strip()
-        if not text:
-            return "", f"Gemini ({settings.AI_MODEL}) returned an empty response."
-        return text, None
-    except Exception as exc:
-        logger.warning("Gemini synthesis failed (%s): %s", settings.AI_MODEL, exc)
-        return "", f"Gemini generation failed ({type(exc).__name__}): {exc}"
+
+    primary = settings.AI_MODEL
+    fallback = settings.AI_FALLBACK_MODEL
+    # Attempt sequence: primary -> brief retry of primary (on transient error) -> one fallback model.
+    attempts: list[tuple[str, float]] = [(primary, 0.0), (primary, 1.5)]
+    if fallback and fallback != primary:
+        attempts.append((fallback, 0.0))
+
+    last_friendly = ""
+    tried_fallback = False
+
+    for idx, (model_name, backoff_s) in enumerate(attempts):
+        if model_name != primary:
+            tried_fallback = True
+        if backoff_s > 0:
+            time.sleep(backoff_s)
+        try:
+            if client_factory is not None:
+                client = client_factory(model_name)
+            else:
+                client = genai.Client(
+                    api_key=settings.GOOGLE_API_KEY,
+                    http_options=types.HttpOptions(timeout=settings.GEMINI_TIMEOUT_MS),
+                )
+            resp = client.models.generate_content(model=model_name, contents=prompt)
+            text = (resp.text or "").strip()
+            if not text:
+                last_friendly = f"The AI service ({model_name}) returned an empty response."
+                continue
+            return text, None, model_name
+        except Exception as exc:
+            last_friendly = format_friendly_llm_error(exc, model_name)
+            logger.warning("Gemini attempt %d (%s) failed: %s", idx + 1, model_name, last_friendly)
+            # If error is non-transient (e.g. invalid API key), stop retrying primary.
+            if not _is_transient_gemini_error(exc) and idx == 0 and not tried_fallback:
+                break
+
+    return "", last_friendly or "The AI service is temporarily unavailable.", primary
 
 
 def _build_extracted_fallback(
     figures: list[FinancialFigure],
     chunks: list[RetrievedChunk],
     notes: list[str],
-    llm_error: str,
+    friendly_error: str,
 ) -> str:
-    """Return clear error banner + extracted evidence when Gemini fails (never fabricates)."""
-    parts = [f"LLM unavailable ({llm_error}). Returning verified extracted evidence only:"]
+    """Return a clean human-readable notice + verified figures with clickable SEC links."""
+    parts = [f"{friendly_error} Showing verified figures and filing citations directly:"]
     if notes:
-        parts.append("\nNotes:\n" + "\n".join(f"- {n}" for n in notes))
+        parts.append("\n**Notes**\n" + "\n".join(f"- {n}" for n in notes))
     if figures:
-        parts.append(
-            "\nStructured Figures:\n"
-            + "\n".join(
-                f"- {f.ticker} {f.period_label} {f.label}: {f.formatted_value()} ({f.method}, {f.source_url})"
-                for f in figures
+        parts.append("\n**Verified SEC XBRL Figures**")
+        for idx, f in enumerate(figures, start=1):
+            derived_tag = " *(derived)*" if f.is_derived else ""
+            formula_tag = f" — `{f.formula}`" if f.formula else ""
+            parts.append(
+                f"- [{idx}] **{f.ticker} {f.period_label} {f.label}:** {f.formatted_value()}{derived_tag}{formula_tag} "
+                f"— [{f.form} {f.period_label}]({f.source_url})"
             )
-        )
     if chunks:
-        parts.append(
-            "\nTop Passages:\n"
-            + "\n".join(
-                f"- [{c.ticker} {c.form} {c.fiscal_period}, {c.section}]: {c.text[:240]}..."
-                for c in chunks[:4]
+        parts.append("\n**Top Retrieved Passages**")
+        base_id = len(figures)
+        for offset, c in enumerate(chunks[:4], start=1):
+            cid = base_id + offset
+            ocr_tag = " *(UNVERIFIED OCR)*" if c.unverified_ocr else ""
+            parts.append(
+                f"- [{cid}] **{c.ticker} {c.form} {c.fiscal_period}** ({c.section}){ocr_tag}: "
+                f"{c.text[:220]}... — [{c.form} {c.fiscal_period}]({c.source_url})"
             )
-        )
     return "\n".join(parts)
 
 
 class FinanceQAService:
-    """Orchestrates full Phase 5 financial question answering."""
+    """Orchestrates full Phase 5 + Phase 6 grounded financial question answering."""
 
     def __init__(
         self,
@@ -168,6 +236,8 @@ class FinanceQAService:
         *,
         use_reranker: bool = True,
         synthesize: bool = True,
+        run_verification: bool = True,
+        run_llm_judge: bool = True,
     ) -> None:
         self.db = db
         self.resolver = DynamicEntityResolver(db)
@@ -175,6 +245,8 @@ class FinanceQAService:
         self.financials = FinancialsService(db)
         self.retriever = HybridFinanceRetriever(db, use_reranker=use_reranker)
         self.synthesize = synthesize
+        self.run_verification = run_verification
+        self.run_llm_judge = run_llm_judge
 
     async def answer_question(
         self,
@@ -184,14 +256,29 @@ class FinanceQAService:
         prose_top_k: int = 4,
         table_top_k: int = 4,
     ) -> dict[str, Any]:
-        t0 = time.perf_counter()
+        t_start = time.perf_counter()
+        timings: dict[str, float] = {
+            "entity_resolution_ms": 0.0,
+            "temporal_and_db_ms": 0.0,
+            "xbrl_financials_ms": 0.0,
+            "embedding_ms": 0.0,
+            "pgvector_fts_rrf_ms": 0.0,
+            "rerank_ms": 0.0,
+            "gemini_synthesis_ms": 0.0,
+            "verification_ms": 0.0,
+            "llm_judge_ms": 0.0,
+            "total_ms": 0.0,
+        }
+
+        t_ent = time.perf_counter()
         ent_res = await self.resolver.resolve_all(question, explicit_tickers=tickers)
+        timings["entity_resolution_ms"] = round((time.perf_counter() - t_ent) * 1000, 1)
+
         indexed_entities = [e for e in ent_res.resolved if e.is_indexed]
         unindexed_entities = [e for e in ent_res.resolved if not e.is_indexed]
-
         intent = classify_intent(question, entity_count=len(ent_res.resolved))
 
-        # Case 1: Unknown company (not in DB or SEC) or real SEC company not indexed yet.
+        # Case 1: Unknown company or real SEC company not indexed yet.
         if not indexed_entities:
             if unindexed_entities:
                 names = ", ".join(f"{e.name} ({e.ticker}, CIK {e.cik})" for e in unindexed_entities)
@@ -209,6 +296,7 @@ class FinanceQAService:
                     "Could not identify a specific SEC company in your question. "
                     "Please specify a company name or ticker symbol."
                 )
+            timings["total_ms"] = round((time.perf_counter() - t_start) * 1000, 1)
             return {
                 "answer": msg,
                 "intent": intent,
@@ -219,9 +307,11 @@ class FinanceQAService:
                 "figures": [],
                 "citations": [],
                 "notes": [msg],
+                "verification": None,
                 "llm_error": None,
                 "model": settings.AI_MODEL,
-                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+                "latency_ms": timings["total_ms"],
+                "timings_ms": timings,
             }
 
         metrics_wanted = requested_metrics(question)
@@ -238,6 +328,7 @@ class FinanceQAService:
             )
 
         for entity in indexed_entities:
+            t_tmp = time.perf_counter()
             comp = (
                 await self.db.execute(select(Company).where(Company.ticker == entity.ticker))
             ).scalar_one()
@@ -248,6 +339,10 @@ class FinanceQAService:
                 indexed_annuals=a_refs,
                 fiscal_year_end=comp.fiscal_year_end,
             )
+            timings["temporal_and_db_ms"] = round(
+                timings["temporal_and_db_ms"] + (time.perf_counter() - t_tmp) * 1000, 1
+            )
+
             notes.extend(f"{comp.ticker}: {n}" for n in t_res.notes)
             for p in t_res.requested:
                 lbl = f"{comp.ticker} {p.label}"
@@ -262,16 +357,19 @@ class FinanceQAService:
                     "Do NOT substitute another period."
                 )
 
-            # Strictly refuse falling back to other periods when ALL requested periods are missing.
             if t_res.requested and not t_res.available_matched:
                 continue
 
             target_periods = t_res.available_matched if t_res.available_matched else None
 
-            # Structured XBRL figures + code calculations.
+            t_xbrl = time.perf_counter()
             comp_figs: list[FinancialFigure] = []
             if metrics_wanted:
-                fig_periods = target_periods if target_periods is not None else sorted(q_refs, key=lambda x: x.sort_key())[-4:]
+                fig_periods = (
+                    target_periods
+                    if target_periods is not None
+                    else sorted(q_refs, key=lambda x: x.sort_key())[-4:]
+                )
                 if t_res.is_ttm and len(fig_periods) == 4:
                     for m_key in metrics_wanted:
                         ttm_fig, ttm_note = await self.financials.compute_ttm(comp, m_key, fig_periods)
@@ -293,8 +391,10 @@ class FinanceQAService:
                 if wants_growth(question):
                     comp_figs.extend(self.financials.compute_yoy_growth(comp_figs))
                 all_figures.extend(comp_figs)
+            timings["xbrl_financials_ms"] = round(
+                timings["xbrl_financials_ms"] + (time.perf_counter() - t_xbrl) * 1000, 1
+            )
 
-            # Separate prose and table hybrid retrieval (pre-filtered BEFORE ranking).
             forms_filter = ["10-K", "10-Q"] if intent == "risk" else None
             per_co_prose = max(2, prose_top_k // max(1, len(indexed_entities)))
             per_co_table = max(2, table_top_k // max(1, len(indexed_entities)))
@@ -306,15 +406,18 @@ class FinanceQAService:
                 prose_top_k=per_co_prose,
                 table_top_k=per_co_table,
             )
+            for k in ("embedding_ms", "pgvector_fts_rrf_ms", "rerank_ms"):
+                timings[k] = round(timings[k] + self.retriever.last_timings_ms.get(k, 0.0), 1)
             all_chunks.extend(retrieved["table"])
             all_chunks.extend(retrieved["prose"])
 
-        # Pure missing-period refusal (never call LLM to guess or fall back to other periods).
+        # Pure missing-period refusal.
         if missing_labels and not all_figures and not all_chunks:
             msg = (
                 f"Requested period(s) not found in indexed filings: {', '.join(missing_labels)}. "
                 "I will not fall back to other periods."
             )
+            timings["total_ms"] = round((time.perf_counter() - t_start) * 1000, 1)
             return {
                 "answer": msg,
                 "intent": intent,
@@ -325,21 +428,48 @@ class FinanceQAService:
                 "figures": [],
                 "citations": [],
                 "notes": notes,
+                "verification": None,
                 "llm_error": None,
                 "model": settings.AI_MODEL,
-                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+                "latency_ms": timings["total_ms"],
+                "timings_ms": timings,
             }
 
         evidence_text, citations = _format_evidence_block(all_figures, all_chunks)
+        fig_dicts = [f.to_dict() for f in all_figures]
 
         llm_error: str | None = None
+        model_used = settings.AI_MODEL
         if self.synthesize:
-            answer, llm_error = _synthesize_with_gemini(question, evidence_text, notes)
+            t_llm = time.perf_counter()
+            answer, llm_error, model_used = await asyncio.to_thread(
+                _synthesize_with_gemini, question, evidence_text, notes
+            )
+            timings["gemini_synthesis_ms"] = round((time.perf_counter() - t_llm) * 1000, 1)
             if llm_error:
                 answer = _build_extracted_fallback(all_figures, all_chunks, notes, llm_error)
         else:
             answer = evidence_text or "No matching evidence found."
 
+        # Phase 6: Run verification checks off the event loop (so WS keepalive stays alive!).
+        verification: dict[str, Any] | None = None
+        if self.run_verification and self.synthesize and not llm_error:
+            verification = await asyncio.to_thread(
+                verify_answer,
+                question=question,
+                answer=answer,
+                entities=[e.__dict__ for e in ent_res.resolved],
+                figures=fig_dicts,
+                citations=citations,
+                evidence_text=evidence_text,
+                run_llm_judge=self.run_llm_judge,
+            )
+            timings["verification_ms"] = verification["total_verification_ms"]
+            timings["llm_judge_ms"] = verification["llm_judge"]["latency_ms"]
+            if verification["refused"]:
+                answer = build_refusal_message(verification, fig_dicts)
+
+        timings["total_ms"] = round((time.perf_counter() - t_start) * 1000, 1)
         return {
             "answer": answer,
             "intent": intent,
@@ -347,10 +477,12 @@ class FinanceQAService:
             "unresolved_mentions": ent_res.unresolved_mentions,
             "detected_periods": detected_labels,
             "missing_periods": missing_labels,
-            "figures": [f.to_dict() for f in all_figures],
+            "figures": fig_dicts,
             "citations": citations,
             "notes": notes,
+            "verification": verification,
             "llm_error": llm_error,
-            "model": settings.AI_MODEL,
-            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+            "model": model_used,
+            "latency_ms": timings["total_ms"],
+            "timings_ms": timings,
         }
