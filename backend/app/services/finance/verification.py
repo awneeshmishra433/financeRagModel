@@ -651,14 +651,22 @@ def verify_source_attribution(answer: str, citations: list[dict[str, Any]]) -> d
     }
 
 
-def judge_faithfulness_with_llm(
+def judge_faithfulness_with_model(
     question: str,
     answer: str,
     evidence_text: str,
-) -> tuple[float | None, list[str], str | None]:
-    """Use Gemini as a faithfulness judge (0.0-1.0) with retry + fallback model."""
+    *,
+    fixed_model: str | None = None,
+    allow_fallback: bool = True,
+) -> tuple[float | None, list[str], str | None, str]:
+    """Use Gemini as a faithfulness judge (0.0-1.0), returning ``(score, unsupported, err, model_used)``.
+
+    When ``fixed_model`` is specified with ``allow_fallback=False``, NO silent
+    switching to any fallback model occurs (used by reproducible Phase 8 evals).
+    """
+    primary = fixed_model or settings.AI_MODEL
     if not settings.GOOGLE_API_KEY:
-        return None, [], "GOOGLE_API_KEY not configured"
+        return None, [], "GOOGLE_API_KEY not configured", primary
 
     prompt = (
         "You are a strict financial fact-checking judge.\n"
@@ -673,8 +681,8 @@ def judge_faithfulness_with_llm(
         f"EVIDENCE:\n{evidence_text[:12000]}\n\n"
         f"ASSISTANT ANSWER:\n{answer}\n"
     )
-    models_to_try = [settings.AI_MODEL]
-    if settings.AI_FALLBACK_MODEL and settings.AI_FALLBACK_MODEL != settings.AI_MODEL:
+    models_to_try = [primary]
+    if allow_fallback and settings.AI_FALLBACK_MODEL and primary != settings.AI_FALLBACK_MODEL:
         models_to_try.append(settings.AI_FALLBACK_MODEL)
 
     last_err: str | None = None
@@ -691,11 +699,30 @@ def judge_faithfulness_with_llm(
             score = float(parsed.get("score", 0.0))
             score = max(0.0, min(1.0, score))
             unsupported = [str(x) for x in (parsed.get("unsupported_claims") or [])]
-            return score, unsupported, None
+            return score, unsupported, None, model_name
         except Exception as exc:
             last_err = f"{model_name}: {type(exc).__name__}"
             logger.warning("Faithfulness judge failed on %s: %s", model_name, exc)
-    return None, [], last_err
+    return None, [], last_err, primary
+
+
+def judge_faithfulness_with_llm(
+    question: str,
+    answer: str,
+    evidence_text: str,
+    *,
+    fixed_model: str | None = None,
+    allow_fallback: bool = True,
+) -> tuple[float | None, list[str], str | None]:
+    """Backward-compatible wrapper returning ``(score, unsupported, err)``."""
+    score, unsupported, err, _ = judge_faithfulness_with_model(
+        question,
+        answer,
+        evidence_text,
+        fixed_model=fixed_model,
+        allow_fallback=allow_fallback,
+    )
+    return score, unsupported, err
 
 
 def verify_answer(
@@ -708,6 +735,8 @@ def verify_answer(
     evidence_text: str,
     run_llm_judge: bool = True,
     threshold: float | None = None,
+    judge_model: str | None = None,
+    allow_judge_fallback: bool = True,
 ) -> dict[str, Any]:
     """Run all Phase 6 checks and decide whether to pass, warn, or refuse (<0.65)."""
     t0 = time.perf_counter()
@@ -721,10 +750,25 @@ def verify_answer(
     judge_score: float | None = None
     unsupported_claims: list[str] = []
     judge_error: str | None = None
+    judge_model_used: str | None = judge_model or settings.AI_MODEL
     if run_llm_judge and citations:
-        judge_score, unsupported_claims, judge_error = judge_faithfulness_with_llm(
-            question, answer, evidence_text
-        )
+        if judge_model is None and allow_judge_fallback:
+            judge_score, unsupported_claims, judge_error = judge_faithfulness_with_llm(
+                question,
+                answer,
+                evidence_text,
+            )
+            judge_model_used = settings.AI_MODEL
+        else:
+            judge_score, unsupported_claims, judge_error, judge_model_used = judge_faithfulness_with_model(
+                question,
+                answer,
+                evidence_text,
+                fixed_model=judge_model,
+                allow_fallback=allow_judge_fallback,
+            )
+    else:
+        judge_model_used = None
     judge_ms = round((time.perf_counter() - judge_t0) * 1000, 1)
 
     # Combine component scores (renormalize if LLM judge unavailable).
@@ -769,6 +813,7 @@ def verify_answer(
         "attribution": attr_res,
         "llm_judge": {
             "ran": judge_score is not None,
+            "model": judge_model_used,
             "score": round(judge_score, 4) if judge_score is not None else None,
             "unsupported_claims": unsupported_claims,
             "error": judge_error,
