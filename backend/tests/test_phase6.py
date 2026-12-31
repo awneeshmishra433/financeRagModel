@@ -325,7 +325,7 @@ def test_gemini_503_retries_then_uses_fallback_model():
     def fake_factory(model_name: str):
         calls.append(model_name)
         client = MagicMock()
-        if model_name == "gemini-3.5-flash":
+        if model_name == "gemini-3.5-flash-lite":
             client.models.generate_content.side_effect = RuntimeError(
                 '{"error": {"code": 503, "message": "high demand"}}'
             )
@@ -344,8 +344,8 @@ def test_gemini_503_retries_then_uses_fallback_model():
         )
     assert err is None
     assert text == "Fallback grounded answer [1]."
-    assert model_used == "gemini-2.5-flash"
-    assert calls == ["gemini-3.5-flash", "gemini-3.5-flash", "gemini-2.5-flash"]
+    assert model_used == "gemini-3.1-flash-lite"
+    assert calls == ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
 
 def test_friendly_error_never_leaks_raw_json():
