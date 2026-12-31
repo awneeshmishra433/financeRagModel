@@ -32,17 +32,22 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 
-# Copy virtual environment from builder
-COPY --from=builder /app/.venv /app/.venv
-COPY --from=builder /app /app
+# Install Tesseract OCR for scanned PDFs and financial statement images
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create non-root user first so COPY --chown avoids a slow full-tree chown layer
+RUN adduser --disabled-password --gecos "" appuser && \
+    mkdir -p /app/media /app/data /app/chroma_data /app/models_cache && \
+    chown -R appuser:appuser /app
+
+# Copy virtual environment and application from builder
+COPY --chown=appuser:appuser --from=builder /app/.venv /app/.venv
+COPY --chown=appuser:appuser --from=builder /app /app
 
 # Add venv to path
 ENV PATH="/app/.venv/bin:$PATH"
 
-# Create non-root user and writable directories
-RUN adduser --disabled-password --gecos "" appuser && \
-    mkdir -p /app/media /app/data /app/chroma_data /app/models_cache && \
-    chown -R appuser:appuser /app
 USER appuser
 
 EXPOSE 8000
