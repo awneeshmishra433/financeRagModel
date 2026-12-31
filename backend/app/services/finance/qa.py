@@ -130,13 +130,18 @@ def _synthesize_with_gemini(
     notes: list[str],
     *,
     client_factory: Any | None = None,
+    fixed_model: str | None = None,
+    allow_fallback: bool = True,
 ) -> tuple[str, str | None, str]:
-    """Call Gemini with timeout, 1 brief retry on 503/timeout, and 1 fallback model.
+    """Call Gemini with timeout, 1 brief retry on transient error, and optional fallback model.
 
+    When ``fixed_model`` is given and ``allow_fallback=False``, strictly stays on
+    ``fixed_model`` with NO silent switching (for reproducible Phase 8 benchmarks).
     Returns ``(answer_text, friendly_error_or_None, model_used)``.
     """
+    primary = fixed_model or settings.AI_MODEL
     if not settings.GOOGLE_API_KEY and client_factory is None:
-        return "", "GOOGLE_API_KEY is not configured.", settings.AI_MODEL
+        return "", "GOOGLE_API_KEY is not configured.", primary
 
     notes_block = "\n".join(f"- {n}" for n in notes) if notes else "None."
     prompt = (
@@ -156,9 +161,8 @@ def _synthesize_with_gemini(
         f"QUESTION: {question}\n"
     )
 
-    primary = settings.AI_MODEL
-    fallback = settings.AI_FALLBACK_MODEL
-    # Attempt sequence: primary -> brief retry of primary (on transient error) -> one fallback model.
+    fallback = settings.AI_FALLBACK_MODEL if allow_fallback else ""
+    # Attempt sequence: primary -> brief retry of primary (on transient error) -> optional fallback model.
     attempts: list[tuple[str, float]] = [(primary, 0.0), (primary, 1.5)]
     if fallback and fallback != primary:
         attempts.append((fallback, 0.0))
@@ -296,6 +300,9 @@ class FinanceQAService:
         synthesize: bool = True,
         run_verification: bool = True,
         run_llm_judge: bool = True,
+        fixed_model: str | None = None,
+        judge_model: str | None = None,
+        allow_fallback: bool = True,
     ) -> None:
         self.db = db
         self.resolver = DynamicEntityResolver(db)
@@ -305,6 +312,9 @@ class FinanceQAService:
         self.synthesize = synthesize
         self.run_verification = run_verification
         self.run_llm_judge = run_llm_judge
+        self.fixed_model = fixed_model
+        self.judge_model = judge_model
+        self.allow_fallback = allow_fallback
 
     async def answer_question(
         self,
@@ -508,12 +518,17 @@ class FinanceQAService:
         chart_data = build_chart_data(fig_dicts, intent)
 
         llm_error: str | None = None
-        model_used = settings.AI_MODEL
+        model_used = self.fixed_model or settings.AI_MODEL
         if self.synthesize:
-            await _emit("synthesizing", f"Synthesizing grounded answer ({settings.AI_MODEL})...")
+            await _emit("synthesizing", f"Synthesizing grounded answer ({model_used})...")
             t_llm = time.perf_counter()
             answer, llm_error, model_used = await asyncio.to_thread(
-                _synthesize_with_gemini, question, evidence_text, notes
+                _synthesize_with_gemini,
+                question,
+                evidence_text,
+                notes,
+                fixed_model=self.fixed_model,
+                allow_fallback=self.allow_fallback,
             )
             timings["gemini_synthesis_ms"] = round((time.perf_counter() - t_llm) * 1000, 1)
             if llm_error:
@@ -534,6 +549,8 @@ class FinanceQAService:
                 citations=citations,
                 evidence_text=evidence_text,
                 run_llm_judge=self.run_llm_judge,
+                judge_model=self.judge_model,
+                allow_judge_fallback=self.allow_fallback,
             )
             timings["verification_ms"] = verification["total_verification_ms"]
             timings["llm_judge_ms"] = verification["llm_judge"]["latency_ms"]
