@@ -19,7 +19,6 @@ Design guarantees:
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import logging
@@ -41,22 +40,26 @@ from app.db.models.evaluation import EvalQuestion, EvalResult, EvalRun
 
 logger = logging.getLogger(__name__)
 
-# Recommended fixed-model plan for Google AI Studio free tier:
-# - Answers: gemini-2.5-flash (higher daily quota than preview gemini-3.5-flash,
-#   which hit 20 RPD free-tier cap during Phase 6/7 testing).
-# - Judging: gemini-2.5-flash-lite (separate model quota pool, fast JSON grading;
-#   or gemini-2.5-flash if you want identical model on Day 2).
-DEFAULT_EVAL_ANSWER_MODEL = "gemini-2.5-flash"
-DEFAULT_EVAL_JUDGE_MODEL = "gemini-2.5-flash-lite"
+# Verified live Gemini AI Studio free-tier model IDs (checked 2026-12-31):
+# - gemini-3.5-flash-lite: 15 RPM, 500 RPD -> pinned for answers (run <= 10 RPM for safety).
+# - gemini-3.1-flash-lite: 15 RPM, 500 RPD -> pinned for judging (separate quota pool).
+# (Regular Flash models are capped at 20 RPD on free tier.)
+DEFAULT_EVAL_ANSWER_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_EVAL_JUDGE_MODEL = "gemini-3.1-flash-lite"
+MAX_EVAL_RPM = 10
 
 # Illustrative published paid-tier USD per 1M tokens (free tier is $0; shown for budgeting).
 EST_INPUT_USD_PER_1M: dict[str, float] = {
+    "gemini-3.5-flash-lite": 0.10,
+    "gemini-3.1-flash-lite": 0.10,
     "gemini-2.5-flash": 0.30,
     "gemini-2.5-flash-lite": 0.10,
     "gemini-2.5-pro": 1.25,
     "gemini-3.5-flash": 0.30,
 }
 EST_OUTPUT_USD_PER_1M: dict[str, float] = {
+    "gemini-3.5-flash-lite": 0.40,
+    "gemini-3.1-flash-lite": 0.40,
     "gemini-2.5-flash": 2.50,
     "gemini-2.5-flash-lite": 0.40,
     "gemini-2.5-pro": 10.00,
@@ -90,7 +93,8 @@ class EvalConfig:
     faithfulness_threshold: float = 0.65
     index_version: str = "v1-sec-fy22-23"
     cache_path: Path = Path("data/finance/eval_cache.json")
-    max_requests_per_minute: int = 5
+    max_requests_per_minute: int = MAX_EVAL_RPM
+    max_attempts_per_model: int = 500
     allow_unverified: bool = False
     prose_top_k: int = 5
     table_top_k: int = 5
@@ -102,6 +106,10 @@ class EvalConfig:
     def __post_init__(self) -> None:
         if self.config_name not in VALID_CONFIGS:
             raise ValueError(f"Unknown config_name '{self.config_name}'. Expected one of {VALID_CONFIGS}.")
+        if not (1 <= self.max_requests_per_minute <= MAX_EVAL_RPM):
+            raise ValueError(
+                f"max_requests_per_minute must be between 1 and {MAX_EVAL_RPM} (got {self.max_requests_per_minute})."
+            )
         if self.config_name == "basic_rag":
             self.use_reranker = False
             self.run_verification = False
@@ -164,6 +172,45 @@ class EvalCache:
         return len(self._data)
 
 
+def _is_quota_error(msg: str | None) -> bool:
+    if not msg:
+        return False
+    low = msg.lower()
+    return any(tok in low for tok in ("429", "quota", "resource_exhausted", "rate limit"))
+
+
+class AttemptRateLimiter:
+    """Thread-safe limiter that spaces AND counts EVERY HTTP attempt (including retries)."""
+
+    def __init__(self, *, rpm: int, max_attempts_per_model: int = 500) -> None:
+        import threading
+
+        self.rpm = rpm
+        self.min_interval = 60.0 / max(1, rpm)
+        self.max_attempts_per_model = max_attempts_per_model
+        self._lock = threading.Lock()
+        self._last_ts = 0.0
+        self.attempts_by_model: dict[str, int] = {}
+
+    @property
+    def total_attempts(self) -> int:
+        return sum(self.attempts_by_model.values())
+
+    def acquire(self, model_name: str, attempt_index: int = 0) -> None:
+        with self._lock:
+            used = self.attempts_by_model.get(model_name, 0)
+            if used >= self.max_attempts_per_model:
+                raise RuntimeError(
+                    f"429 daily attempt cap reached for {model_name}: {used}/{self.max_attempts_per_model}"
+                )
+            now = time.monotonic()
+            wait_s = self.min_interval - (now - self._last_ts) if self._last_ts > 0 else 0.0
+            if wait_s > 0:
+                time.sleep(wait_s)
+            self._last_ts = time.monotonic()
+            self.attempts_by_model[model_name] = used + 1
+
+
 def estimate_gemini_budget(
     *,
     num_answerable: int = 50,
@@ -171,8 +218,8 @@ def estimate_gemini_budget(
     configs: tuple[str, ...] = VALID_CONFIGS,
     answer_model: str = DEFAULT_EVAL_ANSWER_MODEL,
     judge_model: str = DEFAULT_EVAL_JUDGE_MODEL,
-    rpm: int = 5,
-    answer_model_rpd: int = 20,
+    rpm: int = MAX_EVAL_RPM,
+    answer_model_rpd: int = 500,
     judge_model_rpd: int = 500,
     judge_all_configs: bool = False,
 ) -> dict[str, Any]:
@@ -471,7 +518,7 @@ def aggregate_metrics(rows: list[dict[str, Any]], *, config: EvalConfig) -> dict
 
 async def sync_questions_from_json(db: AsyncSession, json_path: Path) -> int:
     """Upsert benchmark questions from JSON into ``eval_questions`` without overwriting verification."""
-    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    payload = json.loads(json_path.read_text(encoding="utf-8-sig"))
     items = payload.get("questions", []) if isinstance(payload, dict) else payload
     count = 0
     for item in items:
@@ -521,6 +568,8 @@ class RunSummary:
     cache_hits: int
     live_calls: int
     errors: int
+    attempts_by_model: dict[str, int] = field(default_factory=dict)
+    paused_on_quota: bool = False
     metrics: dict[str, Any] = field(default_factory=dict)
 
 
@@ -584,6 +633,11 @@ async def run_evaluation(
     ).scalars().all()
     existing_by_qid = {r.question_id: r for r in existing_rows}
 
+    limiter = AttemptRateLimiter(
+        rpm=config.max_requests_per_minute,
+        max_attempts_per_model=config.max_attempts_per_model,
+    )
+
     if qa_runner is None:
         from app.services.finance.qa import FinanceQAService
 
@@ -596,15 +650,16 @@ async def run_evaluation(
             fixed_model=config.answer_model,
             judge_model=config.judge_model,
             allow_fallback=False,  # STRICT: never silently switch models mid-run!
+            before_attempt=limiter.acquire,
         )
         qa_runner = service.answer_question
 
-    min_interval = 60.0 / max(1, config.max_requests_per_minute)
-    last_live_ts = 0.0
+    custom_runner = qa_runner is not None and not getattr(qa_runner, "__self__", None)
     skipped = 0
     cache_hits = 0
     live_calls = 0
     error_count = 0
+    paused_on_quota = False
     collected: list[dict[str, Any]] = []
 
     for q in questions:
@@ -645,11 +700,9 @@ async def run_evaluation(
             used_cache = True
             cache_hits += 1
         else:
-            # Respect free-tier RPM spacing before live Gemini call
-            elapsed = time.monotonic() - last_live_ts
-            if last_live_ts > 0 and elapsed < min_interval:
-                await asyncio.sleep(min_interval - elapsed)
-            last_live_ts = time.monotonic()
+            if custom_runner:
+                # Account for custom/test runners that don't invoke limiter inside _synthesize_with_gemini.
+                limiter.acquire(config.answer_model, 0)
             live_calls += 1
             try:
                 resp = await qa_runner(
@@ -762,10 +815,29 @@ async def run_evaluation(
             }
         )
 
+        # Stop immediately on quota exhaustion so remaining questions stay clean for resume.
+        if _is_quota_error(err_msg):
+            paused_on_quota = True
+            logger.warning(
+                "Quota limit hit on %s (%s); pausing run %s for later resume.",
+                q.question_key,
+                err_msg,
+                eval_run.id,
+            )
+            break
+
     metrics = aggregate_metrics(collected, config=config)
+    metrics["attempts_by_model"] = dict(limiter.attempts_by_model)
+    metrics["total_http_attempts"] = limiter.total_attempts
+    metrics["paused_on_quota"] = paused_on_quota
     eval_run.metrics_json = metrics
-    eval_run.status = "partial" if error_count > 0 else "completed"
-    eval_run.completed_at = datetime.now(UTC)
+    if paused_on_quota:
+        eval_run.status = "paused_quota"
+    elif error_count > 0:
+        eval_run.status = "partial"
+    else:
+        eval_run.status = "completed"
+        eval_run.completed_at = datetime.now(UTC)
     await db.commit()
 
     return RunSummary(
@@ -775,5 +847,7 @@ async def run_evaluation(
         cache_hits=cache_hits,
         live_calls=live_calls,
         errors=error_count,
+        attempts_by_model=dict(limiter.attempts_by_model),
+        paused_on_quota=paused_on_quota,
         metrics=metrics,
     )
