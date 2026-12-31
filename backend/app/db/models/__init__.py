@@ -10,6 +10,10 @@ from app.db.models.sync_log import SyncLog
 from app.db.models.sync_source import SyncSource
 from app.db.models.conversation_share import ConversationShare
 from app.db.models.user_slash_command import UserSlashCommand
+from app.db.models.finance import Chunk, Company, Filing, XBRLFact
+from app.db.models.news import NewsItem
+from app.db.models.query_log import QueryLog
+from app.db.models.evaluation import EvalQuestion, EvalResult, EvalRun
 
 __all__ = [
     "User",
@@ -23,4 +27,13 @@ __all__ = [
     "SyncSource",
     "ConversationShare",
     "UserSlashCommand",
+    "Company",
+    "Filing",
+    "Chunk",
+    "XBRLFact",
+    "NewsItem",
+    "QueryLog",
+    "EvalQuestion",
+    "EvalRun",
+    "EvalResult",
 ]
