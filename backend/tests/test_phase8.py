@@ -14,6 +14,8 @@ from app.core.config import settings
 from app.services.finance.evaluation import (
     DEFAULT_EVAL_ANSWER_MODEL,
     DEFAULT_EVAL_JUDGE_MODEL,
+    MAX_EVAL_RPM,
+    AttemptRateLimiter,
     EvalCache,
     EvalConfig,
     aggregate_metrics,
@@ -33,11 +35,17 @@ DRAFT_JSON = Path(__file__).resolve().parents[1] / "data" / "eval_questions_draf
 
 def test_draft_question_bank_counts_and_provenance() -> None:
     assert DRAFT_JSON.exists(), "Draft eval questions JSON must exist for user review."
-    data = json.loads(DRAFT_JSON.read_text(encoding="utf-8-sig"))
+    raw = DRAFT_JSON.read_bytes()
+    assert not raw.startswith(b"\xef\xbb\xbf"), "JSON must be saved as UTF-8 without BOM"
+    text = raw.decode("utf-8")
+    assert "$-" not in text, "Negative dollar amounts must format as -$X, not $-X"
+    data = json.loads(text)
     qs = data["questions"]
 
     counts: dict[str, int] = {}
+    by_key: dict[str, dict] = {}
     for q in qs:
+        by_key[q["question_key"]] = q
         counts[q["category"]] = counts.get(q["category"], 0) + 1
         assert q["is_verified"] is False, f"{q['question_key']} must start unverified"
         if not q["is_unanswerable"]:
@@ -45,8 +53,19 @@ def test_draft_question_bank_counts_and_provenance() -> None:
             for cit in q["source_citations"]:
                 assert cit["accession_number"]
                 assert cit["source_url"].startswith("https://www.sec.gov/")
+        elif q.get("refusal_type") == "partial_refusal":
+            assert q["source_citations"], f"{q['question_key']} partial refusal needs indexed citation"
         else:
             assert q["source_citations"] == []
+
+    assert by_key["R05"]["source_citations"][0]["section"] == "Item 1A. Risk Factors"
+    assert by_key["U06"]["refusal_type"] == "partial_refusal"
+    for q in qs:
+        if q["category"] == "comparison":
+            assert (
+                "Period-end difference:" in q["expected_answer"]
+                or "Same period-end date" in q["expected_answer"]
+            ), f"{q['question_key']} must state period-end difference"
 
     assert counts["lookup"] == 15
     assert counts["trend"] == 15
@@ -58,13 +77,22 @@ def test_draft_question_bank_counts_and_provenance() -> None:
 
 
 def test_budget_estimate_matches_phase8_plan() -> None:
+    assert DEFAULT_EVAL_ANSWER_MODEL == "gemini-3.5-flash-lite"
+    assert DEFAULT_EVAL_JUDGE_MODEL == "gemini-3.1-flash-lite"
+    assert settings.AI_MODEL == "gemini-3.5-flash-lite"
+    assert settings.AI_FALLBACK_MODELS == ["gemini-3.1-flash-lite", "gemini-2.5-flash"]
+    assert MAX_EVAL_RPM == 10
+
+    with pytest.raises(ValueError, match="max_requests_per_minute"):
+        EvalConfig(max_requests_per_minute=15)
+
     est = estimate_gemini_budget(
         num_answerable=50,
         num_unanswerable=8,
         answer_model=DEFAULT_EVAL_ANSWER_MODEL,
         judge_model=DEFAULT_EVAL_JUDGE_MODEL,
-        rpm=5,
-        answer_model_rpd=20,
+        rpm=10,
+        answer_model_rpd=500,
         judge_model_rpd=500,
     )
     assert est["total_questions"] == 58
@@ -72,11 +100,12 @@ def test_budget_estimate_matches_phase8_plan() -> None:
     assert est["worst_case_judge_calls"] == 58
     assert est["worst_case_total_calls"] == 232
     assert est["same_model_pool"] is False
-    assert est["estimated_days_at_free_rpd"] == 9
+    assert est["estimated_days_at_free_rpd"] == 1
 
 
 def test_fixed_model_synthesize_never_switches_to_fallback() -> None:
     models_called: list[str] = []
+    counted: list[tuple[str, int]] = []
 
     class FakeClient:
         def __init__(self, model_name: str) -> None:
@@ -87,22 +116,26 @@ def test_fixed_model_synthesize_never_switches_to_fallback() -> None:
             models_called.append(model)
             raise RuntimeError("429 RESOURCE_EXHAUSTED")
 
+    limiter = AttemptRateLimiter(rpm=10, max_attempts_per_model=5)
     with patch("app.services.finance.qa.time.sleep", return_value=None):
         ans, err, model_used = _synthesize_with_gemini(
             "What was AAPL revenue?",
             "Revenue: $81.797B",
             [],
             client_factory=lambda m: FakeClient(m),
-            fixed_model="gemini-2.5-flash",
+            fixed_model="gemini-3.5-flash-lite",
             allow_fallback=False,
+            before_attempt=lambda m, i: (counted.append((m, i)), limiter.acquire(m, i)),
         )
 
     assert ans == ""
     assert err is not None
     assert "429" in err
-    assert model_used == "gemini-2.5-flash"
-    # Strictly stayed on gemini-2.5-flash (initial + 1 brief retry), zero fallback!
-    assert models_called == ["gemini-2.5-flash", "gemini-2.5-flash"]
+    assert model_used == "gemini-3.5-flash-lite"
+    # Strictly stayed on gemini-3.5-flash-lite (initial + 1 brief retry), BOTH counted!
+    assert models_called == ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]
+    assert limiter.attempts_by_model == {"gemini-3.5-flash-lite": 2}
+    assert len(counted) == 2
 
 
 def test_fixed_model_judge_never_switches_to_fallback() -> None:
@@ -123,15 +156,15 @@ def test_fixed_model_judge_never_switches_to_fallback() -> None:
             "q",
             "a",
             "ev",
-            fixed_model="gemini-2.5-flash-lite",
+            fixed_model="gemini-3.1-flash-lite",
             allow_fallback=False,
         )
 
     assert score is None
     assert unsupported == []
     assert err is not None
-    assert model_used == "gemini-2.5-flash-lite"
-    assert models_called == ["gemini-2.5-flash-lite"]
+    assert model_used == "gemini-3.1-flash-lite"
+    assert models_called == ["gemini-3.1-flash-lite"]
 
 
 def test_eval_cache_roundtrip_and_key_isolation(tmp_path: Path) -> None:
@@ -326,18 +359,69 @@ async def test_run_evaluation_refuses_unverified_and_resumes_with_cache(tmp_path
 
     cfg = EvalConfig(
         config_name="hybrid_grounding",
-        answer_model="gemini-2.5-flash",
-        judge_model="gemini-2.5-flash-lite",
+        answer_model="gemini-3.5-flash-lite",
+        judge_model="gemini-3.1-flash-lite",
         cache_path=tmp_path / "c.json",
-        max_requests_per_minute=600,
+        max_requests_per_minute=10,
     )
-    s1 = await run_evaluation(FakeDB(), cfg, qa_runner=fake_runner)
-    s2 = await run_evaluation(FakeDB(), cfg, qa_runner=fake_runner)
+    # Also update fake_runner return values to match pinned 3.5/3.1 models.
+    async def fake_runner_35(question, **kwargs):
+        nonlocal runner_calls
+        runner_calls += 1
+        return {
+            "answer": "Apple revenue was $81.797B [1].",
+            "citations": [
+                {
+                    "id": 1,
+                    "chunk_key": "xbrl:aapl",
+                    "accession_number": "0000320193-23-000077",
+                    "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000077/aapl-20230701.htm",
+                }
+            ],
+            "verification": {
+                "faithfulness_score": 0.98,
+                "refused": False,
+                "llm_judge": {"model": "gemini-3.1-flash-lite"},
+            },
+            "llm_error": None,
+            "model": "gemini-3.5-flash-lite",
+            "latency_ms": 250,
+            "timings_ms": {"retrieval_ms": 50.0},
+        }
+
+    s1 = await run_evaluation(FakeDB(), cfg, qa_runner=fake_runner_35)
+    s2 = await run_evaluation(FakeDB(), cfg, qa_runner=fake_runner_35)
 
     assert s1.live_calls == 1
     assert s1.cache_hits == 0
     assert s2.live_calls == 0
     assert s2.cache_hits == 1
     assert runner_calls == 1
-    assert s2.metrics["answer_models_recorded"] == ["gemini-2.5-flash"]
-    assert s2.metrics["judge_models_recorded"] == ["gemini-2.5-flash-lite"]
+    assert s2.metrics["answer_models_recorded"] == ["gemini-3.5-flash-lite"]
+    assert s2.metrics["judge_models_recorded"] == ["gemini-3.1-flash-lite"]
+
+    # 3. Quota error stops run immediately with status="paused_quota".
+    async def quota_runner(question, **kwargs):
+        return {
+            "answer": "",
+            "citations": [],
+            "verification": None,
+            "llm_error": "429 RESOURCE_EXHAUSTED quota exceeded",
+            "model": "gemini-3.5-flash-lite",
+            "latency_ms": 100,
+            "timings_ms": {},
+        }
+
+    sq = await run_evaluation(
+        FakeDB(),
+        EvalConfig(
+            config_name="basic_rag",
+            answer_model="gemini-3.5-flash-lite",
+            judge_model="gemini-3.1-flash-lite",
+            cache_path=tmp_path / "q.json",
+            max_requests_per_minute=10,
+        ),
+        qa_runner=quota_runner,
+    )
+    assert sq.paused_on_quota is True
+    assert sq.status == "paused_quota"
